@@ -37,9 +37,24 @@ window.LSP_CHAPTERS = [
       ["⑥", "Practice 2", "practice2", "3 exercises · hidden answers"]
     ]
   },
+  {
+    id: "electromagnetic-induction",
+    title: "Electromagnetic Induction",
+    status: "live",
+    href: "chapters/electromagnetic-induction/index.html",
+    pdf: "chapters/electromagnetic-induction/electromagnetic_induction_toolkit.pdf",
+    blurb: "From Faraday's magnet and coil to wireless chargers and power stations: magnetic flux, Lenz's and Faraday's laws, the coil as a generator, the rod on rails, a frame crossing a field, the alternator and the energy balance — with three 3D labs.",
+    contents: [
+      ["①", "Session 1", "lesson", "6 steps · 3D Faraday lab · 5 live models and games"],
+      ["②", "Cards 1", "cards1", "8 flip cards"],
+      ["③", "Practice 1", "practice1", "3 exercises · hidden answers"],
+      ["④", "Session 2", "lesson2", "6 steps · 3D rails and alternator labs · 3 live models"],
+      ["⑤", "Cards 2", "cards2", "8 flip cards + 6 application cards"],
+      ["⑥", "Practice 2", "practice2", "3 exercises · hidden answers"]
+    ]
+  },
   { id: "library", title: "Library", status: "live", type: "library" },
-  { id: "official", title: "Official Exams", status: "live", type: "exams" },
-  { id: "electromagnetic-induction", title: "Electromagnetic Induction", status: "soon" }
+  { id: "official", title: "Official Exams", status: "live", type: "exams" }
 ];
 
 /* =========================================================
