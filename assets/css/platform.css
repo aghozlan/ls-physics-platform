@@ -434,3 +434,17 @@ table.casetab td:first-child{text-align:left}
 /* library exams: figure beside its data */
 .exercise .row{display:flex;gap:16px;align-items:center}.exercise .row>figure{flex:0 0 55%;margin:8px 0}.exercise .row>div,.exercise .row>p{flex:1}
 @media (max-width:700px){.exercise .row{display:block}}
+/* class exams: blurred until the teacher opens the paper */
+.paper-cover{position:relative;margin:18px 0 8px}
+.paper-cover .blurbox{filter:blur(5px);user-select:none;pointer-events:none;opacity:.9}
+.paper-cover .skex{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:0 0 16px}
+.paper-cover .skex h3{display:flex;justify-content:space-between;margin:0 0 12px;font-size:17px}
+.paper-cover .ln{height:11px;border-radius:6px;background:var(--line);margin:9px 0}
+.paper-cover .skfig{height:150px;border-radius:10px;margin:14px auto;width:60%;background:repeating-linear-gradient(45deg,var(--grid),var(--grid) 8px,transparent 8px,transparent 16px);border:1px solid var(--line)}
+.paper-cover .lockcard{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding:60px 16px 0}
+.paper-cover .lockcard>div{position:sticky;top:90px;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px 24px;max-width:470px;text-align:center}
+.paper-cover .lockcard .big{font-size:34px;line-height:1}
+.paper-cover .lockcard h3{margin:8px 0 6px;font-size:19px}
+.paper-cover .lockcard p{margin:4px 0;color:var(--muted)}
+.paper-cover .lockcard ul{list-style:none;padding:0;margin:12px 0 0;text-align:left}
+.paper-cover .lockcard li{padding:6px 0;border-top:1px dashed var(--line);display:flex;justify-content:space-between;gap:10px}.paper-cover .lockcard li b{white-space:nowrap}

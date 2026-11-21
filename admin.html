@@ -169,9 +169,9 @@ if (!isConfigured()) {
   // ---------- solutions: release / lock per page
   let pass = null, released = {};
   const row = (p, sub) => `
-      <tr class="solrow${sub ? " sub" : ""}"><td><a href="${esc(p.href)}" target="_blank" rel="noopener">${sub ? esc(p.title) : `<b>${esc(p.title)}</b>`}</a></td><td class="num">${p.blocks}</td>
+      <tr class="solrow${sub ? " sub" : ""}${p.kind === "paper" ? " paperrow" : ""}"><td><a href="${esc(p.href)}" target="_blank" rel="noopener">${p.kind === "paper" ? "📄 " : ""}${sub ? esc(p.title) : `<b>${esc(p.title)}</b>`}</a></td><td class="num">${p.kind === "paper" ? "—" : p.blocks}</td>
       <td><label class="switch"><input type="checkbox" data-page="${esc(p.id)}" ${released[p.id] ? "checked" : ""} ${pass ? "" : "disabled"}>
-      <span>${released[p.id] ? "Released" : "Locked"}</span></label></td></tr>`;
+      <span>${p.kind === "paper" ? (released[p.id] ? "Opened" : "Blurred") : (released[p.id] ? "Released" : "Locked")}</span></label></td></tr>`;
   const renderSols = () => {
     const parents = [...new Set(PAGES.filter((p) => p.parent).map((p) => p.parent))];
     $("sols").querySelector("tbody").innerHTML = PAGES.filter((p) => !p.parent).map((p) => row(p, false)).join("") +
@@ -197,7 +197,7 @@ if (!isConfigured()) {
     const c = e.target.closest("[data-page]"); if (!c) return;
     setPage(c.dataset.page, c.checked).catch(solErr);
   });
-  $("relAll").addEventListener("click", async () => { if (await ask("Release all solutions?", "Every signed-in student will be able to open all answers and marking schemes.")) PAGES.forEach((p) => setPage(p.id, true).catch(solErr)); });
+  $("relAll").addEventListener("click", async () => { if (await ask("Release all solutions?", "Every signed-in student will be able to open all answers and marking schemes.")) PAGES.filter((p) => p.kind !== "paper").forEach((p) => setPage(p.id, true).catch(solErr)); });
   $("lockAll").addEventListener("click", () => PAGES.forEach((p) => setPage(p.id, false).catch(solErr)));
   const tryPass = async (p) => {
     if (!PAGES.length) return false;

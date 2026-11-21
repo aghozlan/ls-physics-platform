@@ -72,6 +72,30 @@ function lockSolutions(html, id) {
   res = res.replace("</body>", `<script type="application/json" id="lsp-locked">${JSON.stringify(box)}</script>\n</body>`);
   return [res, n, units];
 }
+// ---- exam paper lock: <div class="paper" hidden> ... </div> (the statement itself) is encrypted with
+// the key of "<page>-paper"; a blurred cover shows until the teacher opens the paper in the dashboard.
+// An optional paper.pdf next to src.html is published encrypted (paper.bin) with the same key.
+function lockPaper(html, id, src, outDir) {
+  const m = /<div class="paper" hidden>/.exec(html);
+  if (!m) return [html, false];
+  if (!PASS) throw new Error("solutions passphrase missing: refusing to publish an exam paper in clear");
+  let depth = 1; const tag = /<div\b|<\/div>/g; tag.lastIndex = m.index + m[0].length; let t;
+  while (depth && (t = tag.exec(html))) depth += t[0] === "</div>" ? -1 : 1;
+  const inner = html.slice(m.index + m[0].length, t.index), pid = id + "-paper", key = pageKey(pid);
+  html = html.slice(0, m.index) + '<div class="paper" hidden data-paper></div>' + html.slice(t.index + 6);
+  const re = /<script type="application\/json" id="lsp-locked">([\s\S]*?)<\/script>/;
+  const j = re.exec(html), box = j ? JSON.parse(j[1]) : { page: id };
+  box.paper = { id: pid, ...encrypt(key, inner) };
+  const pdf = path.join(src, "paper.pdf");
+  if (fs.existsSync(pdf)) {
+    fs.mkdirSync(outDir, { recursive: true });
+    fs.writeFileSync(path.join(outDir, "paper.bin"), JSON.stringify(encrypt(key, fs.readFileSync(pdf).toString("base64"))));
+    box.paper.pdf = "paper.bin";
+  }
+  const tagS = `<script type="application/json" id="lsp-locked">${JSON.stringify(box)}</script>`;
+  html = j ? html.replace(re, () => tagS) : html.replace("</body>", () => tagS + "\n</body>");
+  return [html, true];
+}
 const manifest = [];
 
 let total = 0;
@@ -87,9 +111,14 @@ for (const [ch, src, outDir] of jobs.filter((j) => !only || j[0] === only)) {
   html = html.replace(/\\\(([\s\S]+?)\\\)/g, (_, t) => render(t.trim(), false));
   let locked, units;
   [html, locked, units] = lockSolutions(html, ch);
+  let paper; [html, paper] = lockPaper(html, ch, src, outDir);
   const pageTitle = (html.match(/<title>([^<]*)<\/title>/) || [, ch])[1].replace(/ · LS Physics$/, "");
   const href = path.relative(root, path.join(outDir, "index.html"));
   if (units.length) for (const u of units) manifest.push({ id: u.id, title: u.title, parent: pageTitle, href: href + "#e" + u.id.replace(/^[a-z]+-/, ""), blocks: u.blocks, check: encrypt(pageKey(u.id), "lsp-ok") });
+  else if (paper) {
+    manifest.push({ id: ch + "-paper", title: "Exam paper (blurred until you open it)", kind: "paper", parent: pageTitle, href, blocks: 1, check: encrypt(pageKey(ch + "-paper"), "lsp-ok") });
+    if (locked) manifest.push({ id: ch, title: "Solutions", parent: pageTitle, href, blocks: locked, check: encrypt(pageKey(ch), "lsp-ok") });
+  }
   else if (locked) manifest.push({ id: ch, title: (html.match(/<title>([^<]*)<\/title>/) || [, ch])[1].replace(/ · LS Physics$/, "") + (outDir.includes(path.sep + "chapters" + path.sep) ? " — chapter practice sets" : ""),
     href: path.relative(root, path.join(outDir, "index.html")), blocks: locked, check: encrypt(pageKey(ch), "lsp-ok") });
   fs.mkdirSync(outDir, { recursive: true });

@@ -6,3 +6,4 @@ tools/.solutions-passphrase
 tools/**/src.html
 tools/**/print_src.html
 tools/official/_gen/
+tools/**/paper.pdf

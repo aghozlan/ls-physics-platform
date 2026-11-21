@@ -26,10 +26,57 @@ export function lockNow() {
   if (document.getElementById("lsp-locked")) document.documentElement.classList.add("sol-locked");
 }
 
-export async function initSolutions({ db, F, isAdmin }) {
+export async function initSolutions(ctx) {
   const el = document.getElementById("lsp-locked");
   if (!el) return;
   const box = JSON.parse(el.textContent);
+  if (box.paper) return initPaper(box, ctx, () => startSolutions(box, ctx));
+  return startSolutions(box, ctx);
+}
+
+// ---------- exam paper: blurred cover until the teacher opens it (release/<page>-paper)
+async function initPaper(box, { db, F, isAdmin }, then) {
+  const slot = document.querySelector("[data-paper]"), cover = document.querySelector(".paper-cover");
+  let opened = false;
+  const open = async (keyB64) => {
+    if (opened || !slot) return;
+    try { slot.innerHTML = await decrypt(keyB64, box.paper); } catch (e) { console.warn("paper: wrong key", e); return; }
+    opened = true; slot.hidden = false; if (cover) cover.hidden = true;
+    document.documentElement.classList.add("paper-open");
+    if (box.paper.pdf) paperPdf(keyB64, box.paper.pdf);
+    then();
+  };
+  if (isAdmin) {
+    try {
+      const v = await F.getDoc(F.doc(db, "vault", "solutions"));
+      if (v.exists() && v.data().passphrase) {
+        await open(await deriveKey(v.data().passphrase, box.paper.id));
+        if (opened) {
+          const s = document.createElement("p"); s.className = "teacherview";
+          s.textContent = "Teacher view: students see this exam blurred until you open its paper in the dashboard; its solutions have their own switch.";
+          (document.querySelector("main") || document.body).prepend(s);
+          return;
+        }
+      }
+    } catch (e) { /* student behaviour */ }
+  }
+  F.onSnapshot(F.doc(db, "release", box.paper.id),
+    (s) => (s.exists() && s.data().open && s.data().key ? open(s.data().key) : (opened && location.reload())),
+    () => {});
+}
+
+async function paperPdf(keyB64, file) {
+  const a = document.querySelector("[data-paper-pdf]");
+  if (!a) return;
+  try {
+    const b = await (await fetch(file, { cache: "no-store" })).json();
+    const bytes = b64(await decrypt(keyB64, b));
+    a.href = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    a.download = a.dataset.paperPdf || "exam.pdf"; a.hidden = false;
+  } catch (e) { console.warn("paper pdf", e); }
+}
+
+async function startSolutions(box, { db, F, isAdmin }) {
   const root = document.documentElement;
   addNotices();
 

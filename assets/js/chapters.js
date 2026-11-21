@@ -48,6 +48,23 @@ window.LSP_CHAPTERS = [
    ========================================================= */
 window.LSP_LIBRARY = [
   {
+    group: "Chapter 4 — Mechanical Oscillations · class exams",
+    items: [
+      {
+        tag: "Class exam · 20 pts · 2 h · 🔒 opens in class",
+        title: "Oscillations — Class Exam 1",
+        blurb: "A block between two springs, a vertical spring, and an oscillator set in motion by a collision, then damped and maintained. We solve it together in class first; it opens here afterwards.",
+        href: "library/mo-exam-1/index.html"
+      },
+      {
+        tag: "Class exam · 20 pts · 2 h · 🔒 opens in class",
+        title: "Oscillations — Class Exam 2",
+        blurb: "Reading a vertical oscillator, a glider between two identical springs with a KE = f(x²) graph and a failing air supply, and an elastic collision that starts the oscillator. Solved in class first.",
+        href: "library/mo-exam-2/index.html"
+      }
+    ]
+  },
+  {
     group: "Chapters 1 & 2 — Energy · Linear Momentum",
     items: [
       {
