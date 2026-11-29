@@ -245,7 +245,7 @@ function fluxLab(root) {
     c.strokeStyle = css("--chap"); c.lineWidth = 2.4; c.beginPath();
     for (let a = 0; a <= 360; a += 3) { const y = Y(phiMax * (rev ? -1 : 1) * Math.cos(a * PI / 180)); a ? c.lineTo(X(a), y) : c.moveTo(X(a), y); } c.stroke();
     c.fillStyle = phi >= 0 ? "#1fae63" : "#e0443a"; c.beginPath(); c.arc(X(theta), Y(phi), 6, 0, 2 * PI); c.fill();
-    c.fillStyle = css("--chap"); c.textAlign = "left"; c.font = "700 12px Atkinson Hyperlegible, system-ui, sans-serif"; c.fillText(W > 520 ? "Φ during one full turn of the loop (angle turned)" : "Φ over one full turn", l + 4, t + 10);
+    c.fillStyle = css("--chap"); c.textAlign = "right"; c.font = "700 12px Atkinson Hyperlegible, system-ui, sans-serif"; c.fillText(W > 520 ? "Φ during one full turn of the loop (angle turned)" : "Φ over one full turn", rr - 4, t + 10);
   }
   let last = 0;
   function frame(ts) {

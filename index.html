@@ -25,6 +25,7 @@
     <div class="kicker">Lebanese curriculum · Grade 12 LS</div>
     <h1>Physics, one chapter at a time</h1>
     <p>Choose a chapter tab. Each chapter has a lesson with live models, flip cards to revise, and practice sets in the spirit of the official exams — with answers hidden until you need them.</p>
+    <p style="margin-top:10px"><a class="btn" href="#labs" style="text-decoration:none">🧪 Go straight to the labs</a></p>
   </section>
 
   <div class="chaptabs" role="tablist" id="tabs"></div>
@@ -34,12 +35,42 @@
 
 <script src="assets/js/platform.js"></script>
 <script src="assets/js/chapters.js"></script>
+<script src="assets/js/labs.js"></script>
 <script>
 (function () {
   const list = window.LSP_CHAPTERS.filter((c) => c.status === "live" || window.LSP_SHOW_UPCOMING), tabs = document.getElementById("tabs"), panel = document.getElementById("panel");
   function render(ch) {
     tabs.querySelectorAll(".chaptab").forEach((b) => b.setAttribute("aria-selected", b.dataset.id === ch.id ? "true" : "false"));
     if (ch.status !== "live") { panel.innerHTML = `<div class="soonbox"><h2>${ch.title}</h2><p>Coming soon.</p></div>`; return; }
+    if (ch.type === "labs") {
+      const books = window.LSP_LABS || [], kinds = { "3D": "3D lab", Live: "Live model", Game: "Challenge", Lab: "Measurement" };
+      const total = books.reduce((n, b) => n + b.sessions.reduce((m, s) => m + s.labs.length, 0), 0);
+      panel.innerHTML = `
+        <div class="kicker">Labs</div>
+        <h2 style="font-size:26px;margin-bottom:4px">Every lab and live model, lesson by lesson</h2>
+        <p style="color:var(--muted);margin-top:0">${total} labs. Open one directly, play with it, then try the three challenges under it. Each lab links back to the lesson step it belongs to.</p>
+        <div class="labsfilter" role="group" aria-label="Filter labs">
+          <button type="button" data-f="all" aria-pressed="true">All chapters</button>${books.map((b) => `<button type="button" data-f="${b.chapter}" aria-pressed="false">${b.title}</button>`).join("")}
+          <button type="button" data-f="3D" aria-pressed="false">3D only</button>
+        </div>` + books.map((b) => `
+        <section class="labchap" data-ch="${b.chapter}" style="--c:${b.color}">
+          <h3><span class="dot"></span>${b.title}<a href="${b.href}">Open the chapter →</a></h3>
+          ${b.sessions.map((s) => `<div class="labsess">${s.name}</div><div class="labgrid">${s.labs.map((l) => `
+            <a class="labcard" data-kind="${l.kind}" href="${b.href}?lab=${l.id}">
+              <div class="thumb" style="background-image:url('assets/labs/${b.chapter}--${l.id}.webp')"><span class="kind">${kinds[l.kind]}</span></div>
+              <div class="body"><span class="les">${l.lesson}</span><h4>${l.title}</h4><p>${l.goal}</p><span class="go">Open the lab →</span></div>
+            </a>`).join("")}</div>`).join("")}
+        </section>`).join("");
+      panel.querySelectorAll(".labsfilter button").forEach((btn) => btn.addEventListener("click", () => {
+        panel.querySelectorAll(".labsfilter button").forEach((x) => x.setAttribute("aria-pressed", x === btn ? "true" : "false"));
+        const f = btn.dataset.f;
+        panel.querySelectorAll(".labchap").forEach((c) => { c.hidden = !(f === "all" || f === "3D" || c.dataset.ch === f); });
+        panel.querySelectorAll(".labcard").forEach((c) => { c.hidden = f === "3D" && c.dataset.kind !== "3D"; });
+        panel.querySelectorAll(".labgrid").forEach((g) => { const any = [...g.children].some((c) => !c.hidden); g.hidden = !any; g.previousElementSibling.hidden = !any; });
+      }));
+      try { history.replaceState(null, "", "#" + ch.id); } catch (e) {}
+      return;
+    }
     if (ch.type === "library") {
       panel.innerHTML = `
         <div class="kicker">Library</div>
@@ -95,6 +126,7 @@
     b.addEventListener("click", () => render(ch));
     tabs.appendChild(b);
   });
+  window.addEventListener("hashchange", () => { const c = list.find((x) => x.id === location.hash.slice(1)); if (c && c.status === "live") render(c); });
   const want = location.hash.slice(1);
   render(list.find((c) => c.id === want && c.status === "live") || list.find((c) => c.status === "live"));
 })();

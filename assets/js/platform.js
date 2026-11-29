@@ -26,6 +26,45 @@
   /* ---------- colours from CSS (for canvas) ---------- */
   LSP.css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
+
+  /* ---------- lab view: chapter page opened with ?lab=<sim id> shows that lab alone ---------- */
+  function initLab() {
+    let id = null; try { id = new URLSearchParams(location.search).get("lab"); } catch (e) {}
+    const sim = id && document.getElementById(id);
+    if (!sim || !sim.classList.contains("sim")) return;
+    const chap = document.body.dataset.chapter, panel = sim.closest(".panel"), step = sim.closest("details.step");
+    const book = (window.LSP_LABS || []).find((c) => c.chapter === chap);
+    const flat = book ? book.sessions.flatMap((s) => s.labs.map((l) => Object.assign({ session: s.name }, l))) : [];
+    const k = flat.findIndex((l) => l.id === id), info = flat[k] || {};
+    const sumTxt = step ? step.querySelector("summary").textContent.replace(/▶/g, "").replace(/^\s*\d+/, "").trim() : "";
+    const tab = panel && document.querySelector(`.subtab[data-panel="${panel.id}"]`);
+    const esc = (t) => String(t || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const link = (l, txt, cls) => l ? `<a class="btn ghost ${cls}" href="?lab=${l.id}">${txt}</a>` : "";
+    const kinds = { "3D": "3D lab", Live: "Live model", Game: "Challenge", Lab: "Measurement lab" };
+    document.body.classList.add("labmode");
+    const v = document.createElement("section"); v.className = "labview";
+    v.innerHTML = `
+      <div class="labbar">
+        <a class="btn ghost" href="../../index.html#labs">← All labs</a>
+        <span class="grow"></span>${link(flat[k - 1], "‹ Previous", "")}${link(flat[k + 1], "Next ›", "")}
+      </div>
+      <div class="labhead">
+        <div class="kicker">${esc(info.session || (tab ? tab.textContent : ""))}${info.kind ? ` · <span class="labkind k-${info.kind}">${kinds[info.kind]}</span>` : ""}</div>
+        <h1>${esc(info.title || sumTxt)}</h1>
+        ${info.goal ? `<p class="labgoal">${esc(info.goal)}</p>` : ""}
+      </div>
+      <div class="labslot"></div>
+      <div class="labfoot">
+        ${info.tries ? `<div class="labtries"><h3>Try this</h3><ol>${info.tries.map((t) => `<li>${esc(t)}</li>`).join("")}</ol></div>` : ""}
+        <div class="lablesson"><h3>The lesson behind it</h3><p>${esc(sumTxt)}</p>
+          ${step && panel ? `<a class="btn" href="${location.pathname}#${panel.id}:${step.id}">Open this lesson step →</a>` : ""}</div>
+      </div>`;
+    const main = document.querySelector("main") || document.body;
+    main.prepend(v); v.querySelector(".labslot").appendChild(sim);
+    document.title = (info.title || sumTxt) + " · Lab · LS Physics";
+    setTimeout(() => { window.dispatchEvent(new CustomEvent("lsp-open", { detail: id })); }, 80);
+  }
+
   /* ---------- sub-tabs (panels) with URL hash ---------- */
   function initSubtabs() {
     const tabs = [...document.querySelectorAll(".subtab")];
@@ -38,8 +77,10 @@
       window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
     };
     tabs.forEach((t) => t.addEventListener("click", () => show(t.dataset.panel, true)));
-    const h = location.hash.slice(1);
+    const [h, st] = location.hash.slice(1).split(":");
     show(tabs.some((t) => t.dataset.panel === h) ? h : tabs[0].dataset.panel, false);
+    const d = st && document.getElementById(st);
+    if (d && d.tagName === "DETAILS") setTimeout(() => { d.open = true; d.scrollIntoView({ block: "start" }); window.scrollBy(0, -120); }, 120);
     document.querySelectorAll("[data-goto]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); show(a.dataset.goto, true); }));
   }
 
@@ -206,6 +247,6 @@
   };
 
   document.addEventListener("DOMContentLoaded", () => {
-    initSubtabs(); initSteps(); initModal(); initReveal(); initChecks(); initFlash(); initQuiz();
+    initLab(); initSubtabs(); initSteps(); initModal(); initReveal(); initChecks(); initFlash(); initQuiz();
   });
 })();

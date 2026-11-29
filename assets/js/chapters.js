@@ -53,6 +53,7 @@ window.LSP_CHAPTERS = [
       ["⑥", "Practice 2", "practice2", "3 exercises · hidden answers"]
     ]
   },
+  { id: "labs", title: "🧪 Labs", status: "live", type: "labs" },
   { id: "library", title: "Library", status: "live", type: "library" },
   { id: "official", title: "Official Exams", status: "live", type: "exams" }
 ];
@@ -62,6 +63,29 @@ window.LSP_CHAPTERS = [
    Add an item here to publish a new resource in the Library tab.
    ========================================================= */
 window.LSP_LIBRARY = [
+  {
+    group: "Chapters 1, 2 & 4 — Energy · Linear Momentum · Mechanical Oscillations · mixed practice exams",
+    items: [
+      {
+        tag: "Practice exam · 20 pts · 2 h · Independent exercises · 🔒 opens when your teacher decides",
+        title: "Mixed Practice Exam 1",
+        blurb: "An ice block on a loading ramp, an astronaut and her toolbox, a tuned mass damper: one exercise per chapter — energy graphs and friction, isolated system and centre of mass, reading x(t) and damping.",
+        href: "library/mx-exam-1/index.html"
+      },
+      {
+        tag: "Practice exam · 20 pts · 2 h · Mixed exercises · 🔒 opens when your teacher decides",
+        title: "Mixed Practice Exam 2",
+        blurb: "Wagons coupling in a hump yard, a toy cannon whose recoil starts an oscillation, a pinball launcher whose plunger keeps oscillating: the three chapters mixed in each context.",
+        href: "library/mx-exam-2/index.html"
+      },
+      {
+        tag: "Practice exam · 20 pts · 2 h · Mixed exercises · 🔒 opens when your teacher decides",
+        title: "Mixed Practice Exam 3",
+        blurb: "A pile driver, an oscillator read through its momentum p(t), a bobsleigh start with the athletes jumping in: energy, momentum and oscillations working together.",
+        href: "library/mx-exam-3/index.html"
+      }
+    ]
+  },
   {
     group: "Chapter 4 — Mechanical Oscillations · class exams",
     items: [
