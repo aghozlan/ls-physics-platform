@@ -43,8 +43,9 @@ window.LSP_CHAPTERS = [
     status: "live",
     href: "chapters/electromagnetic-induction/index.html",
     pdf: "chapters/electromagnetic-induction/electromagnetic_induction_toolkit.pdf",
-    blurb: "From Faraday's magnet and coil to wireless chargers and power stations: magnetic flux, Lenz's and Faraday's laws, the coil as a generator, the rod on rails, a frame crossing a field, the alternator and the energy balance — with three 3D labs.",
+    blurb: "Starting from the magnetic field and Laplace's force, from Faraday's magnet and coil to wireless chargers and power stations: magnetic flux, Lenz's and Faraday's laws, the coil as a generator, the rod on rails, a frame crossing a field, the alternator and the energy balance — with three 3D labs.",
     contents: [
+      ["⓪", "Before we start", "pre", "magnets, field of a current, Laplace's force · 3 3D labs"],
       ["①", "Session 1", "lesson", "6 steps · 3D Faraday lab · 5 live models and games"],
       ["②", "Cards 1", "cards1", "8 flip cards"],
       ["③", "Practice 1", "practice1", "3 exercises · hidden answers"],

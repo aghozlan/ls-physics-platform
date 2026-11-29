@@ -36,7 +36,7 @@
     const book = (window.LSP_LABS || []).find((c) => c.chapter === chap);
     const flat = book ? book.sessions.flatMap((s) => s.labs.map((l) => Object.assign({ session: s.name }, l))) : [];
     const k = flat.findIndex((l) => l.id === id), info = flat[k] || {};
-    const sumTxt = step ? step.querySelector("summary").textContent.replace(/▶/g, "").replace(/^\s*\d+/, "").trim() : "";
+    const sumH = step && (step.querySelector("summary h2") || step.querySelector("summary")), sumTxt = sumH ? sumH.textContent.replace(/▶/g, "").replace(/^\s*\d+/, "").trim() : "";
     const tab = panel && document.querySelector(`.subtab[data-panel="${panel.id}"]`);
     const esc = (t) => String(t || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const link = (l, txt, cls) => l ? `<a class="btn ghost ${cls}" href="?lab=${l.id}">${txt}</a>` : "";

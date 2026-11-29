@@ -730,8 +730,411 @@ function altLab(root) {
   requestAnimationFrame(frame);
 }
 
+/* ================================================= PREREQUISITES — shared field-line tools */
+function traceLine(Bf, p0, sgn, h, maxN, stop) {
+  const pts = [p0.clone()]; let p = p0.clone();
+  for (let i = 0; i < maxN; i++) {
+    const b = Bf(p), m = b.length(); if (m < 1e-12) break;
+    const mid = p.clone().addScaledVector(b, 0.5 * sgn * h / m), b2 = Bf(mid), m2 = b2.length(); if (m2 < 1e-12) break;
+    p = p.clone().addScaledVector(b2, sgn * h / m2); pts.push(p);
+    if (stop(p, i, pts)) break;
+  }
+  return pts;
+}
+function clearGroup(g) { while (g.children.length) { const c = g.children.pop(); c.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } }
+function drawLines(g, lines, color, opts) {
+  const o = Object.assign({ r: 0.028, heads: 2, opacity: 0.9 }, opts || {});
+  const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: o.opacity }), hm = new THREE.MeshBasicMaterial({ color });
+  const cone = new THREE.ConeGeometry(o.r * 4.2, o.r * 11, 12), up = new THREE.Vector3(0, 1, 0);
+  lines.forEach((pts) => {
+    if (pts.length < 4) return;
+    const step = Math.max(1, Math.floor(pts.length / 220)), ds = pts.filter((_, i) => i % step === 0 || i === pts.length - 1);
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ds), ds.length * 2, o.r, 6, false), mat));
+    for (let k = 1; k <= o.heads; k++) {
+      const i = Math.floor(pts.length * k / (o.heads + 1)); if (i < 1 || i >= pts.length - 1) continue;
+      const c = new THREE.Mesh(cone, hm); c.position.copy(pts[i]);
+      c.quaternion.setFromUnitVectors(up, pts[i + 1].clone().sub(pts[i - 1]).normalize()); g.add(c);
+    }
+  });
+}
+function compassNeedle(scale) {           // a real compass: housing, card, red N tip and blue S tip; local +x = N tip
+  const g = new THREE.Group(), s = scale || 1;
+  const house = new THREE.Mesh(new THREE.CylinderGeometry(0.62 * s, 0.66 * s, 0.14 * s, 40), new THREE.MeshStandardMaterial({ color: 0x3b4250, metalness: 0.5, roughness: 0.4 }));
+  const card = new THREE.Mesh(new THREE.CylinderGeometry(0.56 * s, 0.56 * s, 0.02, 40), new THREE.MeshStandardMaterial({ color: 0xf7f4ea })); card.position.y = 0.075 * s;
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.58 * s, 0.58 * s, 0.03, 40), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, roughness: 0.05 })); glass.position.y = 0.2 * s;
+  g.add(house); g.add(card); g.add(glass);
+  const nd = new THREE.Group(); nd.position.y = 0.12 * s;
+  const n = new THREE.Mesh(new THREE.ConeGeometry(0.09 * s, 0.5 * s, 4), new THREE.MeshStandardMaterial({ color: RED, roughness: 0.4 })); n.rotation.z = -PI / 2; n.position.x = 0.25 * s; n.scale.z = 0.35;
+  const so = new THREE.Mesh(new THREE.ConeGeometry(0.09 * s, 0.5 * s, 4), new THREE.MeshStandardMaterial({ color: 0x34495e, roughness: 0.4 })); so.rotation.z = PI / 2; so.position.x = -0.25 * s; so.scale.z = 0.35;
+  const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.035 * s, 0.035 * s, 0.08 * s, 12), new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.8 })); pin.position.y = 0.03 * s;
+  nd.add(n); nd.add(so); nd.add(pin); g.add(nd);
+  g.userData.needle = nd; g.userData.th = 0; g.userData.w = 0; g.userData.parts = [house, card, glass, n, so];
+  return g;
+}
+function swingNeedle(c, bx, bz, strength, dt) {   // damped needle: turns towards the horizontal field (bx, bz)
+  if (strength <= 0) { c.userData.w *= Math.exp(-3 * dt); c.userData.th += c.userData.w * dt; c.userData.needle.rotation.y = c.userData.th; return; }
+  const tgt = Math.atan2(-bz, bx); let d = tgt - c.userData.th; d = Math.atan2(Math.sin(d), Math.cos(d));
+  for (let k = 0; k < 4; k++) { c.userData.w += (70 * Math.min(1, strength) * Math.sin(d) - 7 * c.userData.w) * dt / 4; c.userData.th += c.userData.w * dt / 4; d = Math.atan2(Math.sin(tgt - c.userData.th), Math.cos(tgt - c.userData.th)); }
+  c.userData.needle.rotation.y = c.userData.th;
+}
+function miniNeedles(scene, n) {           // many small needles (instanced): red half + white half
+  const geo = new THREE.ConeGeometry(0.07, 0.34, 4); geo.rotateZ(-PI / 2); geo.translate(0.17, 0, 0); geo.scale(1, 1, 0.4);
+  const r = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ color: RED }), n), w = new THREE.InstancedMesh(geo.clone().rotateY(PI), new THREE.MeshStandardMaterial({ color: 0x34495e }), n);
+  scene.add(r); scene.add(w); r.count = w.count = 0;
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1);
+  return { set(list) { list.forEach(([p, ang], i) => { q.setFromAxisAngle(Y, ang); m.compose(p, q, one); r.setMatrixAt(i, m); w.setMatrixAt(i, m); }); r.count = w.count = list.length; r.instanceMatrix.needsUpdate = w.instanceMatrix.needsUpdate = true; }, show(v) { r.visible = w.visible = v; } };
+}
+
+/* ================================================= P1. magnets, field lines and the magnetic needle */
+function magnetsLab(root) {
+  const cam = { r: 15, yaw: 0.35, pitch: 0.95 };
+  const ctx = base(root, cam, new THREE.Vector3(0, -0.4, 0), [0.56, 0.95]);
+  const { renderer, scene, camera } = ctx;
+  const out = root.querySelector(".readout");
+  const TY = -0.6;                                          // table top
+  const table = new THREE.Mesh(new THREE.BoxGeometry(20, 0.3, 13), new THREE.MeshStandardMaterial({ color: 0xece6d6, roughness: 0.95 })); table.position.y = TY - 0.15; scene.add(table);
+  const north = textSprite("↑ geographic north", "#6b7280", 0.42); north.position.set(-7.2, TY + 0.1, -6); scene.add(north);
+  let mode = "bar", flip = false, showLines = true, showFil = false, showGrid = false, earth = true;
+  const magG = new THREE.Group(), linesG = new THREE.Group(); scene.add(magG); scene.add(linesG);
+  let charges = [];
+  const redM = new THREE.MeshStandardMaterial({ color: RED, roughness: 0.35 }), blueM = new THREE.MeshStandardMaterial({ color: BLUE, roughness: 0.35 }), steelM = new THREE.MeshStandardMaterial({ color: 0x9aa3ad, metalness: 0.7, roughness: 0.3 });
+  const EARTH = 0.02;
+  const Bmag = (p) => { const b = new THREE.Vector3(); charges.forEach(([c, q]) => { const r = p.clone().sub(c), d = r.length(); if (d > 1e-3) b.addScaledVector(r, q / (d * d * d)); }); return b; };
+  const Btot = (p) => { const b = Bmag(p); if (earth) b.z -= EARTH; return b; };
+  let solids = [], K = 1, boxes = [];
+  function buildMagnet() {
+    clearGroup(magG); solids = []; charges = [];
+    const s = flip ? -1 : 1, mN = flip ? blueM : redM, mS = flip ? redM : blueM, lN = flip ? "S" : "N", lS = flip ? "N" : "S";
+    if (mode === "bar") {
+      const a = new THREE.Mesh(new THREE.BoxGeometry(2, 0.8, 0.8), mN), b = new THREE.Mesh(new THREE.BoxGeometry(2, 0.8, 0.8), mS);
+      a.position.set(1, TY + 0.4, 0); b.position.set(-1, TY + 0.4, 0); magG.add(a); magG.add(b); solids.push(a, b);
+      const t1 = textSprite(lN, "#fff", 0.5); t1.position.set(1.4, TY + 0.85, 0); const t2 = textSprite(lS, "#fff", 0.5); t2.position.set(-1.4, TY + 0.85, 0); magG.add(t1); magG.add(t2);
+      charges = [[new THREE.Vector3(1.75, TY + 0.4, 0), s], [new THREE.Vector3(-1.75, TY + 0.4, 0), -s]];
+    } else {
+      const yb = TY + 0.4;
+      const a = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.8, 0.8), mN), b = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.8, 0.8), mS);
+      a.position.set(0.25, yb, 1.3); b.position.set(0.25, yb, -1.3); magG.add(a); magG.add(b); solids.push(a, b);
+      const bend = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.4, 16, 40, PI), steelM); const bg = new THREE.Group(); bend.rotation.x = PI / 2; bg.add(bend); bg.rotation.y = -PI / 2; bg.position.set(-1.2, yb, 0); magG.add(bg); solids.push(bend);
+      const t1 = textSprite(lN, "#fff", 0.5); t1.position.set(1.2, yb + 0.45, 1.3); const t2 = textSprite(lS, "#fff", 0.5); t2.position.set(1.2, yb + 0.45, -1.3); magG.add(t1); magG.add(t2);
+      for (let x = 0.15; x <= 1.62; x += 0.35) for (let y = -0.25; y <= 0.26; y += 0.25) { charges.push([new THREE.Vector3(x, yb + y, 0.9), s / 15 * 0.8]); charges.push([new THREE.Vector3(x, yb + y, -0.9), -s / 15 * 0.8]); }
+      [-0.2, 0.2].forEach((y) => { charges.push([new THREE.Vector3(1.7, yb + y, 1.3), s * 0.1]); charges.push([new THREE.Vector3(1.7, yb + y, -1.3), -s * 0.1]); });
+    }
+    magG.updateMatrixWorld(true); boxes = solids.map((m) => new THREE.Box3().setFromObject(m).expandByScalar(0.05));
+    if (mode === "U") K = 100 / Bmag(new THREE.Vector3(0.9, TY + 0.4, 0)).length();     // display scale: about 100 mT in the gap
+    else K = 40 / Bmag(new THREE.Vector3(2.5, TY + 0.4, 0)).length();                   // about 40 mT 0.75 cm from the N face
+  }
+  const inside = (p) => boxes.some((bb) => bb.containsPoint(p));
+  function buildLines() {
+    clearGroup(linesG); if (!showLines) return;
+    const lines = [], box = (p) => Math.abs(p.x) > 9.5 || Math.abs(p.z) > 6.3 || p.y < TY || p.y > 5;
+    const sinks = charges.filter((c) => c[1] < 0).map((c) => c[0]), srcs = charges.filter((c) => c[1] > 0);
+    const nearSink = (p) => sinks.some((c) => p.distanceTo(c) < (mode === "bar" ? 0.55 : 0.2));
+    const starts = [];
+    if (mode === "bar") {
+      const c = srcs[0][0], ax = flip ? -1 : 1;
+      [18, 38, 60, 85, 115].forEach((th) => [0, 90, 180].forEach((ph) => {
+        const t = th * PI / 180, f = ph * PI / 180, d = new THREE.Vector3(ax * Math.cos(t), Math.sin(t) * Math.sin(f), Math.sin(t) * Math.cos(f));
+        const p = c.clone().addScaledVector(d, 0.62); if (p.y >= TY + 0.02 && !inside(p)) starts.push(p);
+      }));
+    } else {
+      const zN = flip ? -0.8 : 0.8;
+      for (let x = 0.2; x <= 1.6; x += 0.35) for (let y = -0.2; y <= 0.21; y += 0.4) starts.push(new THREE.Vector3(x, TY + 0.4 + y, zN));
+      const zt = flip ? -1.3 : 1.3; [-0.3, 0.3].forEach((dz) => [0, 0.3].forEach((dy) => starts.push(new THREE.Vector3(1.78, TY + 0.4 + dy, zt + dz))));
+      [-0.3, 0, 0.3].forEach((dx) => starts.push(new THREE.Vector3(0.2 + dx + 0.6, TY + 0.85, zt)));
+    }
+    starts.forEach((p0) => lines.push(traceLine(Bmag, p0, 1, 0.07, 700, (p, i) => box(p) || nearSink(p) || (i > 4 && inside(p)))));
+    drawLines(linesG, lines, VIOLET, { r: 0.024, heads: 2, opacity: 0.85 });
+  }
+  // iron filings on the table
+  const NF = 2400, fil = new THREE.InstancedMesh(new THREE.BoxGeometry(0.2, 0.015, 0.035), new THREE.MeshBasicMaterial({ color: 0xffffff }), NF); scene.add(fil);
+  function buildFilings() {
+    fil.visible = showFil; if (!showFil) return;
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), one = new THREE.Vector3(1, 1, 1), c = new THREE.Color(), base2 = new THREE.Color(0xece6d6), dark = new THREE.Color(0x2d2f33);
+    let k = 0; const rnd = (i) => (Math.sin(i * 12.9898) * 43758.5453) % 1;
+    for (let x = -9.4; x <= 9.4 && k < NF; x += 0.36) for (let z = -6.1; z <= 6.1 && k < NF; z += 0.36) {
+      const p = new THREE.Vector3(x + rnd(k) * 0.12, TY + 0.01, z + rnd(k + 7) * 0.12); if (inside(p.clone().setY(TY + 0.4))) continue;
+      const b = Bmag(p.clone().setY(TY + 0.3)), bh = Math.hypot(b.x, b.z); q.setFromAxisAngle(Y, Math.atan2(-b.z, b.x));
+      m.compose(p, q, one); fil.setMatrixAt(k, m); fil.setColorAt(k, c.copy(base2).lerp(dark, clamp(Math.sqrt(bh * K / 12), 0.12, 1))); k++;
+    }
+    fil.count = k; fil.instanceMatrix.needsUpdate = true; if (fil.instanceColor) fil.instanceColor.needsUpdate = true;
+  }
+  const grid = miniNeedles(scene, 200);
+  function buildGrid() {
+    grid.show(showGrid); if (!showGrid) return; const list = [];
+    for (let x = -8; x <= 8.1; x += 1.6) for (let z = -5; z <= 5.1; z += 1.25) {
+      const p = new THREE.Vector3(x, TY + 0.06, z); if (inside(p.clone().setY(TY + 0.4)) || p.distanceTo(new THREE.Vector3(0, TY, 0)) < 0.1) continue;
+      const b = Btot(p.clone().setY(TY + 0.3)); list.push([p, Math.atan2(-b.z, b.x)]);
+    }
+    grid.set(list);
+  }
+  // the compass the student moves
+  const comp = compassNeedle(1.45); comp.position.set(4.2, TY, 2.6); scene.add(comp);
+  const bArrow = arrowMesh(VIOLET, 0.95); scene.add(bArrow);
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -TY);
+  grab(ctx, cam, () => comp.userData.parts, (ray) => { const p = new THREE.Vector3(); if (ray.ray.intersectPlane(plane, p)) { p.x = clamp(p.x, -9, 9); p.z = clamp(p.z, -5.8, 5.8); if (!inside(p.clone().setY(TY + 0.4))) comp.position.set(p.x, TY, p.z); } });
+  function rebuild() { buildMagnet(); buildLines(); buildFilings(); buildGrid(); }
+  const seg = (sel, attr, fn) => root.querySelectorAll(sel).forEach((b) => b.addEventListener("click", () => { fn(b.dataset[attr]); root.querySelectorAll(sel).forEach((x) => x.classList.toggle("on", x === b)); }));
+  seg("[data-mode]", "mode", (m) => { mode = m; rebuild(); });
+  const tog = (act, fn) => { const b = root.querySelector(`[data-act="${act}"]`); b.addEventListener("click", () => { fn(); b.classList.toggle("on"); }); return b; };
+  tog("lines", () => { showLines = !showLines; buildLines(); }).classList.add("on");
+  tog("filings", () => { showFil = !showFil; buildFilings(); });
+  tog("grid", () => { showGrid = !showGrid; buildGrid(); });
+  tog("earth", () => { earth = !earth; buildGrid(); }).classList.add("on");
+  root.querySelector('[data-act="flip"]').addEventListener("click", () => { flip = !flip; rebuild(); });
+  root.querySelector('[data-mode="bar"]').classList.add("on");
+  let last = 0;
+  function frame(ts) {
+    if (!visible(root)) { last = 0; return requestAnimationFrame(frame); }
+    const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts;
+    const p = comp.position.clone().setY(TY + 0.3), bm = Bmag(p), b = Btot(p), bh = Math.hypot(b.x, b.z);
+    swingNeedle(comp, b.x, b.z, bh / EARTH, dt);
+    const mT = bm.length() * K;
+    bArrow.visible = mT > 0.3; if (bArrow.visible) { bArrow.setLen(clamp(0.7 + Math.log10(1 + mT) * 0.9, 0.7, 2.6)); bArrow.position.set(comp.position.x, TY + 0.95, comp.position.z); bArrow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(bm.x, 0, bm.z).normalize()); }
+    renderer.render(scene, camera);
+    const inGap = mode === "U" && Math.abs(comp.position.z) < 0.9 && comp.position.x > 0 && comp.position.x < 1.7;
+    const where = mT < 0.3 ? (earth ? "far from the magnet: only the Earth's field acts" : "far from the magnet: almost no field") : inGap ? "between the branches: uniform field" : mT > 25 ? "close to a pole: strong field" : "around the magnet";
+    chips(out, [["B (magnet) ≈", mT < 0.3 ? "≈ 0" : F(mT, mT < 10 ? 1 : 0) + " mT"], ["needle:", where], ["the N end of the needle points", "along B", "good"], earth ? ["Earth's field:", "on (needle alone points north)"] : ["Earth's field:", "off"]]);
+    requestAnimationFrame(frame);
+  }
+  rebuild(); requestAnimationFrame(frame);
+}
+
+/* ================================================= P2. magnetic field created by a current */
+function currentLab(root) {
+  const cam = { r: 15, yaw: 0.6, pitch: 0.55 };
+  const ctx = base(root, cam, new THREE.Vector3(0, 0, 0), [0.56, 0.95]);
+  const { renderer, scene, camera } = ctx;
+  const out = root.querySelector(".readout"), Nin = root.querySelector('input[name="N"]');
+  const U = 0.05, MU = 4 * PI * 1e-7;                       // 1 unit = 5 cm
+  let mode = "wire", P = { I: 3, N: 200 }, segs = [], mult = 1;
+  const condG = new THREE.Group(), linesG = new THREE.Group(), circG = new THREE.Group(); scene.add(condG); scene.add(linesG); scene.add(circG);
+  const copper = copperMat();
+  const card = new THREE.Mesh(new THREE.BoxGeometry(12, 0.06, 12), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, roughness: 0.9 })); scene.add(card);
+  const bench = new THREE.Mesh(new THREE.BoxGeometry(22, 0.3, 14), new THREE.MeshStandardMaterial({ color: 0x9c7a55, roughness: 0.85 })); bench.position.y = -5.4; scene.add(bench);
+  const battery = new THREE.Group(); scene.add(battery);
+  const batBody = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 1.2), new THREE.MeshStandardMaterial({ color: 0x2e3440, roughness: 0.6 })); battery.add(batBody);
+  const tP = textSprite("+", "#d1453b", 0.8), tM = textSprite("−", "#2f6fd6", 0.8); battery.add(tP); battery.add(tM);
+  const gLab = textSprite("generator", "#e5e7eb", 0.32); gLab.position.set(0, 0.05, 0.62); battery.add(gLab);
+  const faceA = textSprite("", "#d1453b", 0.55, "rgba(255,255,255,.88)"), faceB = textSprite("", "#2f6fd6", 0.55, "rgba(255,255,255,.88)"); scene.add(faceA); scene.add(faceB);
+  const iTxt = textSprite("I", "#c8743a", 0.6); scene.add(iTxt);
+  const dots = []; const dm = new THREE.MeshBasicMaterial({ color: GOLD });
+  for (let k = 0; k < 90; k++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), dm); d.userData.u = k / 90; dots.push(d); scene.add(d); }
+  let path = (u) => new THREE.Vector3();                     // parameter u ∈ [0, 1] along the conductor, in the sense of positive I
+  const wm = new THREE.MeshStandardMaterial({ color: 0x222831, roughness: 0.6 });
+  let solidParts = [];
+  const LS = 8, RS = 1.5, RC = 2;                            // solenoid: ℓ = 40 cm, R = 7.5 cm ; flat coil: R = 10 cm
+  function buildConductor() {
+    clearGroup(condG); segs = []; solidParts = [];
+    const sI = P.I >= 0 ? 1 : -1;
+    card.visible = mode === "wire";
+    if (mode === "wire") {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 10, 16), copper); condG.add(w); solidParts.push(w);
+      condG.add(tube([new THREE.Vector3(0, 5, 0), new THREE.Vector3(0, 5.6, 0), new THREE.Vector3(7.5, 5.6, 0), new THREE.Vector3(7.5, -4.4, 0)], 0.05, wm));
+      condG.add(tube([new THREE.Vector3(0, -5, 0), new THREE.Vector3(0, -4.8, 0), new THREE.Vector3(5.6, -4.8, 0)], 0.05, wm));
+      battery.position.set(6.6, -4.7, 0);
+      path = (u) => new THREE.Vector3(0, -5 + 10 * u, 0);    // I > 0: upwards
+      mult = 1;
+    } else if (mode === "sol") {
+      const n = clamp(Math.round(P.N / 40), 8, 26), pts = [];
+      for (let i = 0; i <= n * 36; i++) { const u = i / (n * 36), a = u * n * 2 * PI; pts.push(new THREE.Vector3(-LS / 2 + LS * u, -RS * Math.cos(a), RS * Math.sin(a))); }
+      class H extends THREE.Curve { getPoint(t) { const a = t * n * 2 * PI; return new THREE.Vector3(-LS / 2 + LS * t, -RS * Math.cos(a), RS * Math.sin(a)); } }
+      const m = new THREE.Mesh(new THREE.TubeGeometry(new H(), n * 40, 0.07, 8, false), copper); condG.add(m); solidParts.push(m);
+      const former = new THREE.Mesh(new THREE.CylinderGeometry(RS - 0.1, RS - 0.1, LS + 0.4, 40, 1, true), new THREE.MeshStandardMaterial({ color: 0xf2efe6, transparent: true, opacity: 0.22, side: THREE.DoubleSide })); former.rotation.z = PI / 2; condG.add(former);
+      for (let i = 0; i < pts.length - 1; i++) segs.push([pts[i], pts[i + 1]]);
+      mult = P.N / n;
+      condG.add(tube([new THREE.Vector3(-LS / 2, -RS, 0), new THREE.Vector3(-LS / 2, -3.2, 0.5), new THREE.Vector3(-1.1, -4.4, 2.5)], 0.05, wm));
+      condG.add(tube([new THREE.Vector3(LS / 2, -RS, 0), new THREE.Vector3(LS / 2, -3.2, 0.5), new THREE.Vector3(1.1, -4.4, 2.5)], 0.05, wm));
+      battery.position.set(0, -4.7, 2.5);
+      path = (u) => { const a = u * n * 2 * PI; return new THREE.Vector3(-LS / 2 + LS * u, -RS * 1.06 * Math.cos(a), RS * 1.06 * Math.sin(a)); };
+    } else {
+      const n = clamp(Math.round(P.N / 10), 1, 8), pts = [];
+      for (let k = 0; k < n; k++) { const xo = (k - (n - 1) / 2) * 0.11; const loop = new THREE.Mesh(new THREE.TorusGeometry(RC, 0.06, 10, 80), copper); loop.rotation.y = PI / 2; loop.position.x = xo; condG.add(loop); solidParts.push(loop); }
+      for (let i = 0; i <= 96; i++) { const a = i / 96 * 2 * PI; pts.push(new THREE.Vector3(0, -RC * Math.cos(a), RC * Math.sin(a))); }
+      for (let i = 0; i < pts.length - 1; i++) segs.push([pts[i], pts[i + 1]]);
+      mult = P.N;
+      const stand = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.3, 1.2), new THREE.MeshStandardMaterial({ color: 0x3a3f47 })); stand.position.set(0, -RC - 0.25, 0); condG.add(stand);
+      condG.add(tube([new THREE.Vector3(0, -RC, -0.1), new THREE.Vector3(-0.3, -3.4, 0.6), new THREE.Vector3(-1.1, -4.4, 2.5)], 0.05, wm));
+      condG.add(tube([new THREE.Vector3(0, -RC, 0.1), new THREE.Vector3(0.3, -3.4, 0.6), new THREE.Vector3(1.1, -4.4, 2.5)], 0.05, wm));
+      battery.position.set(0, -4.7, 2.5);
+      path = (u) => { const a = u * 2 * PI * 3; return new THREE.Vector3(0, -RC * 1.05 * Math.cos(a), RC * 1.05 * Math.sin(a)); };
+    }
+    // + terminal on the side where the current leaves the generator
+    const plusLeft = sI > 0;
+    tP.position.set(plusLeft ? -0.6 : 0.6, 0.85, 0); tM.position.set(plusLeft ? 0.6 : -0.6, 0.85, 0);
+  }
+  const Bat = (p) => {                                         // field in tesla at p (scene units)
+    if (mode === "wire") { const r = Math.hypot(p.x, p.z) * U; if (r < 1e-4) return new THREE.Vector3(); const k = 2e-7 * P.I / r; return new THREE.Vector3(p.z, 0, -p.x).normalize().multiplyScalar(k); }
+    const b = new THREE.Vector3(), dl = new THREE.Vector3(), r = new THREE.Vector3(), c = new THREE.Vector3();
+    for (const [a, e] of segs) { dl.subVectors(e, a).multiplyScalar(U); r.subVectors(p, a).addScaledVector(dl, -0.5 / U).multiplyScalar(U); const d = r.length(); if (d < 1e-4) continue; c.crossVectors(dl, r).multiplyScalar(1 / (d * d * d)); b.add(c); }
+    return b.multiplyScalar(1e-7 * P.I * mult);
+  };
+  function buildLines() {
+    clearGroup(linesG); if (Math.abs(P.I) < 1e-6) return;
+    const lines = [];
+    if (mode === "wire") {
+      [0.7, 1.4, 2.3, 3.4, 4.7].forEach((r) => { const pts = []; for (let i = 0; i <= 120; i++) { const a = (P.I > 0 ? 1 : -1) * i / 120 * 2 * PI; pts.push(new THREE.Vector3(r * Math.sin(a), 0.06, r * Math.cos(a))); } lines.push(pts); });
+      [-2.5, 2.5].forEach((y) => [1.4, 3.4].forEach((r) => { const pts = []; for (let i = 0; i <= 120; i++) { const a = (P.I > 0 ? 1 : -1) * i / 120 * 2 * PI; pts.push(new THREE.Vector3(r * Math.sin(a), y, r * Math.cos(a))); } lines.push(pts); }));
+      drawLines(linesG, lines, VIOLET, { r: 0.03, heads: 3 });
+      return;
+    }
+    const starts = [new THREE.Vector3(0, 0, 0)], R0 = mode === "sol" ? [0.55, 1.05] : [0.7, 1.3, 1.75];
+    R0.forEach((r) => [0, PI / 2, PI, 1.5 * PI].forEach((a) => starts.push(new THREE.Vector3(0, r * Math.cos(a), r * Math.sin(a)))));
+    const box = (p) => Math.abs(p.x) > 11 || Math.abs(p.y) > 6.5 || Math.abs(p.z) > 7;
+    starts.forEach((p0) => {
+      const f = traceLine(Bat, p0, 1, 0.12, 520, (p, i) => box(p) || (i > 30 && p.distanceTo(p0) < 0.13));
+      const closed = f.length > 30 && f[f.length - 1].distanceTo(p0) < 0.2;
+      if (closed) { lines.push(f); return; }
+      const bwd = traceLine(Bat, p0, -1, 0.12, 520, (p) => box(p)).reverse(); lines.push(bwd.concat(f.slice(1)));
+    });
+    drawLines(linesG, lines, VIOLET, { r: 0.028, heads: 3 });
+  }
+  // faces of the solenoid / coil
+  function faces() {
+    faceA.visible = faceB.visible = mode !== "wire" && Math.abs(P.I) > 1e-6; iTxt.visible = true;
+    if (mode === "wire") { iTxt.position.set(-0.6, P.I >= 0 ? 3.6 : -3.2, 0); iTxt.setText(P.I >= 0 ? "I ↑" : "I ↓", "#c8743a"); return; }
+    const bx = Bat(new THREE.Vector3(0, 0, 0)).x, xE = mode === "sol" ? LS / 2 + 1.3 : 1.2;
+    faceA.setText(bx > 0 ? "N face" : "S face", bx > 0 ? "#d1453b" : "#2f6fd6"); faceA.position.set(xE, 1.6, 0);
+    faceB.setText(bx > 0 ? "S face" : "N face", bx > 0 ? "#2f6fd6" : "#d1453b"); faceB.position.set(-xE, 1.6, 0);
+    iTxt.setText("I", "#c8743a"); iTxt.position.set(0, mode === "sol" ? RS + 0.9 : RC + 0.7, 0.4);
+  }
+  const grid = miniNeedles(scene, 160); let showGrid = true;
+  function buildGrid() {
+    grid.show(showGrid && Math.abs(P.I) > 1e-6); if (!showGrid) return; const list = [];
+    if (mode === "wire") { [1.4, 3.4].forEach((r) => { for (let k = 0; k < 10; k++) { const a = k / 10 * 2 * PI, p = new THREE.Vector3(r * Math.cos(a), 0.1, r * Math.sin(a)), b = Bat(p); list.push([p, Math.atan2(-b.z, b.x)]); } }); }
+    else for (let x = -9; x <= 9.1; x += 1.5) for (let z = -5.5; z <= 5.6; z += 1.1) {
+      const p = new THREE.Vector3(x, 0, z), wireNear = mode === "sol" ? (Math.abs(x) < LS / 2 + 0.3 && Math.abs(Math.abs(z) - RS) < 0.35) : (Math.abs(x) < 0.4 && Math.abs(Math.abs(z) - RC) < 0.4);
+      if (wireNear) continue; const b = Bat(p); list.push([p, Math.atan2(-b.z, b.x)]);
+    }
+    grid.set(list);
+  }
+  const comp = compassNeedle(1.25); scene.add(comp); comp.position.set(1.4, 0.04, 1.0);
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.04);
+  grab(ctx, cam, () => comp.userData.parts, (ray) => { const p = new THREE.Vector3(); if (ray.ray.intersectPlane(plane, p)) comp.position.set(clamp(p.x, -9.5, 9.5), 0.04, clamp(p.z, -5.8, 5.8)); });
+  function rebuild() { buildConductor(); buildLines(); faces(); buildGrid(); }
+  const ranges = { wire: null, sol: [100, 1000, 100, 400], coil: [10, 80, 10, 20] };
+  root.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => {
+    mode = b.dataset.mode; root.querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("on", x === b));
+    const r = ranges[mode]; Nin.closest(".ctl").style.visibility = r ? "visible" : "hidden";
+    if (r) { Nin.min = r[0]; Nin.max = r[1]; Nin.step = r[2]; Nin.value = r[3]; Nin.dispatchEvent(new Event("input")); }
+    comp.position.set(mode === "wire" ? 1.4 : 0, 0.04, mode === "wire" ? 1.0 : 0); comp.userData.w = 0;
+    rebuild();
+  }));
+  root.querySelector('[data-mode="wire"]').classList.add("on"); Nin.closest(".ctl").style.visibility = "hidden";
+  let ready = false, tmr = null;
+  const later = () => { clearTimeout(tmr); tmr = setTimeout(rebuild, 140); };
+  L.bindRange(root, "I", (v) => { const flipSign = Math.sign(v) !== Math.sign(P.I); P.I = v; if (!ready) return; if (flipSign) later(); else { faces(); } });
+  L.bindRange(root, "N", (v) => { P.N = v; if (ready) later(); });
+  const gb = root.querySelector('[data-act="grid"]'); gb.classList.add("on"); gb.addEventListener("click", () => { showGrid = !showGrid; gb.classList.toggle("on", showGrid); buildGrid(); });
+  root.querySelector('[data-act="lines"]').addEventListener("click", (e) => { linesG.visible = !linesG.visible; e.target.classList.toggle("on", linesG.visible); });
+  root.querySelector('[data-act="lines"]').classList.add("on");
+  ready = true;
+  let last = 0;
+  function frame(ts) {
+    if (!visible(root)) { last = 0; return requestAnimationFrame(frame); }
+    const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts;
+    const sp = P.I * 0.03;
+    dots.forEach((d, k) => { d.userData.u = (d.userData.u + dt * sp + 1) % 1; d.position.copy(path(d.userData.u)); d.visible = Math.abs(P.I) > 1e-6 && (mode !== "coil" || k < 60); });
+    copper.emissive.setHex(GOLD); copper.emissiveIntensity = Math.abs(P.I) / 5 * 0.35;
+    const bp = Bat(comp.position.clone().setY(0)), bmag = bp.length();
+    swingNeedle(comp, bp.x, bp.z, bmag > 1e-7 ? 1 : 0, dt);
+    renderer.render(scene, camera);
+    const d = Math.hypot(comp.position.x, comp.position.z) * U * 100;
+    const fx = mode === "wire" ? [["B = 2×10⁻⁷ I / d =", F(2e-7 * Math.abs(P.I) / Math.max(0.005, d / 100) * 1e3, 3) + " mT at d = " + F(d, 1) + " cm", "good"]]
+      : mode === "sol" ? [["inside: B = 4π×10⁻⁷ N I / ℓ =", F(MU * P.N * Math.abs(P.I) / (LS * U) * 1e3, 2) + " mT  (ℓ = 40 cm)", "good"]]
+      : [["centre: B = 2π×10⁻⁷ N I / R =", F(2 * PI * 1e-7 * P.N * Math.abs(P.I) / (RC * U) * 1e3, 2) + " mT  (R = 10 cm)", "good"]];
+    chips(out, fx.concat([["B at the compass ≈", Math.abs(P.I) < 1e-6 ? "0 (no current, no field)" : F(bmag * 1e3, bmag * 1e3 < 0.1 ? 3 : 2) + " mT"], ["I =", F(P.I, 1) + " A"], ["reverse I →", "B reverses"]]));
+    requestAnimationFrame(frame);
+  }
+  rebuild(); requestAnimationFrame(frame);
+}
+
+/* ================================================= P3. Laplace's force: Laplace rails */
+function laplaceLab(root) {
+  const cam = { r: 11.5, yaw: 0.95, pitch: 0.3 };
+  const ctx = base(root, cam, new THREE.Vector3(0.3, 0.7, 0), [0.54, 0.95]);
+  const { renderer, scene, camera } = ctx;
+  const out = root.querySelector(".readout");
+  const board = new THREE.Mesh(new THREE.BoxGeometry(15, 0.3, 8), new THREE.MeshStandardMaterial({ color: 0x8a6d4f, roughness: 0.9 })); board.position.set(0, -1.15, 0); scene.add(board);
+  const steel = new THREE.MeshStandardMaterial({ color: 0xc9ced6, metalness: 0.85, roughness: 0.3 });
+  const P = { I: 5, B: 0.2, l: 10, al: 90 }; let sI = 1, sB = 1, closed = false, x = 0, v = 0;
+  const RY = 0.8, XL = -6, XR = 6;
+  const railG = new THREE.Group(); scene.add(railG);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 1, 20), copperMat()); rod.rotation.x = PI / 2; scene.add(rod);
+  // U-shaped magnet straddling the rails: N branch above, S branch below, B vertical (tilted by the angle slider)
+  const mag = new THREE.Group(); mag.position.set(0, RY, 0); scene.add(mag);
+  const brT = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.6, 4.2), new THREE.MeshStandardMaterial({ color: RED, roughness: 0.35 })), brB = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.6, 4.2), new THREE.MeshStandardMaterial({ color: BLUE, roughness: 0.35 }));
+  brT.position.set(0, 1.9, -0.5); brB.position.set(0, -1.9, -0.5); mag.add(brT); mag.add(brB);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(3.2, 4.4, 0.6), new THREE.MeshStandardMaterial({ color: 0x9aa3ad, metalness: 0.6, roughness: 0.35 })); back.position.set(0, 0, -2.6); mag.add(back);
+  const lT = textSprite("N", "#fff", 0.6), lB = textSprite("S", "#fff", 0.6); lT.position.set(1.7, 1.9, 1.0); lB.position.set(1.7, -1.9, 1.0); mag.add(lT); mag.add(lB);
+  const bArrows = []; for (let ix = -1; ix <= 1; ix++) for (let iz = -1; iz <= 1; iz++) { const a = arrowMesh(VIOLET, 0.75); a.position.set(ix * 1.1, 1.45, iz * 1.0 + 0.0); a.rotation.z = PI; mag.add(a); bArrows.push(a); }
+  const bTxt = textSprite("B", css("--chap") || "#5b45c4", 0.55); bTxt.position.set(-1.9, 0.9, 1.2); mag.add(bTxt);
+  // generator and switch at the left end
+  const gen = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.0, 1.4), new THREE.MeshStandardMaterial({ color: 0x2e3440 })); gen.position.set(XL - 1.4, -0.5, 0); scene.add(gen);
+  const gP = textSprite("+", "#d1453b", 0.7), gM = textSprite("−", "#2f6fd6", 0.7); scene.add(gP); scene.add(gM);
+  const sw = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.12), new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.7 })); sw.geometry.translate(0.45, 0, 0); scene.add(sw);
+  const wm = new THREE.MeshStandardMaterial({ color: 0x222831 });
+  const fArrow = arrowMesh(0x1f7a4d, 1), iArrow = arrowMesh(0xc8743a, 1); scene.add(fArrow); scene.add(iArrow);
+  const fTxt = textSprite("F", "#1f7a4d", 0.6), iTxt = textSprite("I", "#c8743a", 0.55); scene.add(fTxt); scene.add(iTxt);
+  const dots = []; const dm = new THREE.MeshBasicMaterial({ color: GOLD });
+  for (let k = 0; k < 46; k++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), dm); d.userData.u = k / 46; dots.push(d); scene.add(d); }
+  let W = 2, leads = [];
+  function buildRails() {
+    clearGroup(railG); W = P.l / 5;
+    [-1, 1].forEach((s) => { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, XR - XL, 12), steel); r.rotation.z = PI / 2; r.position.set((XL + XR) / 2, RY, s * W / 2); railG.add(r);
+      [XL + 0.4, XR - 0.4, -2.2, 2.2].forEach((xx) => { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, RY + 1.0, 8), new THREE.MeshStandardMaterial({ color: 0x55606e })); post.position.set(xx, (RY - 1.0) / 2, s * W / 2); railG.add(post); }); });
+    railG.add(tube([new THREE.Vector3(XL, RY, -W / 2), new THREE.Vector3(XL - 0.8, RY, -W / 2), new THREE.Vector3(XL - 1.2, 0.1, -0.4)], 0.045, wm));
+    railG.add(tube([new THREE.Vector3(XL, RY, W / 2), new THREE.Vector3(XL - 0.5, RY, W / 2), new THREE.Vector3(XL - 0.7, 0.1, 0.5)], 0.045, wm));
+    sw.position.set(XL - 0.8, RY + 0.02, W / 2);
+    rod.scale.y = W + 0.8;
+  }
+  const seg = root.querySelectorAll.bind(root);
+  const btnClose = root.querySelector('[data-act="close"]');
+  btnClose.addEventListener("click", () => { closed = !closed; btnClose.textContent = closed ? "⏻ Open the switch" : "⏻ Close the switch"; });
+  root.querySelector('[data-act="revI"]').addEventListener("click", () => { sI = -sI; });
+  root.querySelector('[data-act="flipB"]').addEventListener("click", () => { sB = -sB; });
+  root.querySelector('[data-act="reset"]').addEventListener("click", () => { x = 0; v = 0; });
+  ["I", "B", "al"].forEach((n) => L.bindRange(root, n, (val) => (P[n] = val)));
+  L.bindRange(root, "l", (val) => { P.l = val; buildRails(); });
+  // drag the rod back by hand
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -RY);
+  grab(ctx, cam, () => [rod], (ray) => { const p = new THREE.Vector3(); if (ray.ray.intersectPlane(plane, p)) { x = clamp(p.x, XL + 0.6, XR - 0.6); v = 0; } });
+  let last = 0, spin = 0;
+  function frame(ts) {
+    if (!visible(root)) { last = 0; return requestAnimationFrame(frame); }
+    const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts;
+    const al = P.al * PI / 180, beta = PI / 2 - al;              // magnet tilted about the rails: B makes α with the rod
+    mag.rotation.x = -beta * sB;
+    const inField = Math.abs(x) < 1.65, I = closed ? P.I : 0, l = P.l / 100;
+    const Fm = I * l * P.B * Math.sin(al), Fx = Fm * sI * sB;        // N, along +x or −x
+    const a = (inField ? Fx : 0) * 6 - 1.6 * v;
+    v += a * dt; x += v * dt; if (x > XR - 0.6) { x = XR - 0.6; v = 0; } if (x < XL + 0.6) { x = XL + 0.6; v = 0; }
+    spin += v * dt / 0.13; rod.position.set(x, RY + 0.2, 0); rod.rotation.set(PI / 2, spin, 0);
+    // swap the colours and letters when B is reversed
+    brT.material.color.setHex(sB > 0 ? RED : BLUE); brB.material.color.setHex(sB > 0 ? BLUE : RED); lT.setText(sB > 0 ? "N" : "S"); lB.setText(sB > 0 ? "S" : "N");
+    bArrows.forEach((ar) => { ar.setLen(0.8 + P.B * 3); ar.userData.m.opacity = 0.35 + P.B; });
+    sw.rotation.z = closed ? 0 : 0.6;
+    // generator polarity: I > 0 crosses the rod towards +z
+    gP.position.set(XL - 1.4, 0.25, sI > 0 ? -0.4 : 0.4); gM.position.set(XL - 1.4, 0.25, sI > 0 ? 0.4 : -0.4);
+    const on = closed && I > 0;
+    // current dots: generator → rail (−z) → rod (−z → +z) → rail (+z) → generator, reversed if sI < 0
+    const Lr = x - XL, per = 2 * Lr + W;
+    dots.forEach((d) => { d.visible = on; if (!on) return; d.userData.u = (d.userData.u + dt * sI * 0.5 * (P.I / 5) / Math.max(1, per / 6) + 1) % 1; let s = d.userData.u * per, px, pz;
+      if (s < Lr) { px = XL + s; pz = -W / 2; } else if ((s -= Lr) < W) { px = x; pz = -W / 2 + s; } else { s -= W; px = x - s; pz = W / 2; }
+      d.position.set(px, RY + (Math.abs(px - x) < 0.01 ? 0.36 : 0.12), pz); });
+    rod.material.emissive.setHex(GOLD); rod.material.emissiveIntensity = on ? 0.3 : 0;
+    iArrow.visible = iTxt.visible = on; if (on) { iArrow.setLen(1.4); iArrow.rotation.set(sI > 0 ? PI / 2 : -PI / 2, 0, 0); iArrow.position.set(x, RY + 0.75, sI > 0 ? -0.7 : 0.7); iTxt.position.set(x - 0.45, RY + 1.05, 0); }
+    const show = on && inField && Math.abs(Fm) > 1e-5;
+    fArrow.visible = fTxt.visible = show; if (show) { const len = clamp(0.8 + Fm * 8, 0.8, 3.2); fArrow.setLen(len); fArrow.rotation.set(0, 0, Fx > 0 ? -PI / 2 : PI / 2); fArrow.position.set(x, RY + 0.2, 0); fTxt.position.set(x + Math.sign(Fx) * (len + 0.4), RY + 0.6, 0); }
+    renderer.render(scene, camera);
+    chips(out, [["F = I·ℓ·B·sin α =", F(Fm * 1000, 1) + " mN", Fm > 1e-6 ? "good" : ""], ["α = (ℓ, B) =", P.al + "°"], ["direction of F:", !on ? "no current → no force" : !inField ? "rod outside the field → no force" : Fx > 0 ? "towards +x (to the right)" : "towards −x (to the left)"],
+      ["rule:", "F = I ℓ ∧ B: the trihedron (Iℓ, B, F) is direct"]]);
+    requestAnimationFrame(frame);
+  }
+  buildRails(); requestAnimationFrame(frame);
+}
+
 /* ================================================= lazy start */
-const LABS = [["sim3d-flux", fluxLab], ["sim3d-coil", coilLab], ["sim3d-lenz", lenzLab], ["sim3d-tube", tubeLab], ["sim3d-rails", railsLab], ["sim3d-plane", planeLab], ["sim3d-frame", frameLab], ["sim3d-alt", altLab]];
+const LABS = [["sim3d-magnets", magnetsLab], ["sim3d-current", currentLab], ["sim3d-laplace", laplaceLab], ["sim3d-flux", fluxLab], ["sim3d-coil", coilLab], ["sim3d-lenz", lenzLab], ["sim3d-tube", tubeLab], ["sim3d-rails", railsLab], ["sim3d-plane", planeLab], ["sim3d-frame", frameLab], ["sim3d-alt", altLab]];
 const started = {};
 function start() {
   LABS.forEach(([id, fn]) => {

@@ -82,6 +82,17 @@ window.LSP_LABS = [
   {
     chapter: "electromagnetic-induction", title: "Electromagnetic Induction", href: "chapters/electromagnetic-induction/index.html", color: "#5b45c4",
     sessions: [
+      { name: "Before we start · Magnetic field and Laplace's force", panel: "pre", labs: [
+        { id: "sim3d-magnets", step: "p1", lesson: "Magnets and the magnetic needle", title: "Explore the field with a compass", kind: "3D",
+          goal: "Move a compass around a bar magnet and a U-shaped magnet; switch on field lines, iron filings and many needles.",
+          tries: ["Where does the N end of the needle point near each pole?", "Find the region of the U-shaped magnet where all needles are parallel.", "Switch the Earth's field on and move far away: where does the needle point?"] },
+        { id: "sim3d-current", step: "p2", lesson: "Field created by a current", title: "Long wire, solenoid, flat coil", kind: "3D",
+          goal: "See the field lines of a current in a long wire, a solenoid and a flat coil, and read B = 2×10⁻⁷ I/d, 4π×10⁻⁷ NI/ℓ and 2π×10⁻⁷ NI/R.",
+          tries: ["Wire: move the compass twice as far: what happens to B?", "Solenoid: where is the field uniform? Which face is N?", "Reverse the current: what happens to the needles and the faces?"] },
+        { id: "sim3d-laplace", step: "p3", lesson: "Laplace's force", title: "Laplace's rails", kind: "3D",
+          goal: "Close the switch: a rod carrying a current between the poles of a U-shaped magnet rolls. F = I ℓ B sin α.",
+          tries: ["Reverse the current, then turn the magnet over: predict the direction each time.", "Tilt the field to α = 60°: by what factor does F change?", "Double I: what happens to F?"] }
+      ] },
       { name: "Session 1 · Flux, Lenz and Faraday", panel: "lesson", labs: [
         { id: "sim3d-coil", step: "s1", lesson: "Faraday's experiment", title: "Magnet, coil and galvanometer", kind: "3D",
           goal: "Push a magnet into a coil, pull it out, flip it: the needle moves only while the flux changes.",
