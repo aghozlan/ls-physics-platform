@@ -29,7 +29,7 @@ window.LSP_CHAPTERS = [
     pdf: "chapters/mechanical-oscillations/mechanical_oscillations_toolkit.pdf",
     blurb: "From a block on a spring to car suspensions and pendulum clocks: the differential equation, x = Xm sin(ω₀t + φ), initial conditions, energy curves, damping, driven oscillations, measuring k, m and g — with two 3D labs.",
     contents: [
-      ["①", "Session 1", "lesson", "7 steps · 3D air-track lab · 4 live models"],
+      ["①", "Session 1", "lesson", "9 steps · 3 3D labs (air track, two springs, vertical spring) · 4 live models"],
       ["②", "Cards 1", "cards1", "8 flip cards"],
       ["③", "Practice 1", "practice1", "3 exercises · hidden answers"],
       ["④", "Session 2", "lesson2", "6 steps · 3D car suspension · 5 live models"],

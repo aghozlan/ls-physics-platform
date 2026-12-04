@@ -55,7 +55,13 @@ window.LSP_LABS = [
           tries: ["Where is the speed maximum? Where is |a| maximum?", "Switch to a versus x: what is the slope?", "Pause when v = 0: where is the glider?"] },
         { id: "sim-energy", step: "s7", lesson: "Energy exchange", title: "KE ⇄ EPE, ME constant", kind: "Live",
           goal: "Kinetic and elastic potential energies exchange while the mechanical energy stays constant.",
-          tries: ["Where is KE = EPE?", "Double Xm: how does ME change?", "Change m without changing k and Xm: does ME change?"] }
+          tries: ["Where is KE = EPE?", "Double Xm: how does ME change?", "Change m without changing k and Xm: does ME change?"] },
+        { id: "sim3d-two", step: "s14", lesson: "Exam case · two springs", title: "One block, two springs", kind: "3D",
+          goal: "A block held by a spring on each side (or two side by side) behaves like one spring of stiffness k₁ + k₂. Compare it live with one spring alone.",
+          tries: ["Take k₁ = k₂: by what factor is T₀ smaller than with (R₁) alone?", "Pull the block: in which direction does each spring push or pull?", "Switch to 'same side': does the period change?"] },
+        { id: "sim3d-vert", step: "s15", lesson: "Exam case · vertical spring", title: "The vertical spring", kind: "3D",
+          goal: "Hang a mass: the weight stretches the spring by Δℓ₀ = mg/k and only shifts the equilibrium; the period stays 2π√(m/k).",
+          tries: ["Hang the mass from the natural length: what is the amplitude?", "Take the stand to the Moon: what changes, Δℓ₀ or T₀?", "Where is the tension maximum? Where is it equal to mg?"] }
       ] },
       { name: "Session 2 · Damping, driving and measuring", panel: "lesson2", labs: [
         { id: "sim-damp", step: "s8", lesson: "Free damped oscillations", title: "Turn up the friction", kind: "Live",
