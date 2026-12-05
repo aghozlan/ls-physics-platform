@@ -498,3 +498,5 @@ body.labmode .subnav, body.labmode main > .panel { display: none !important; }
 .labcard p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.4; }
 .labcard .go { margin-top: auto; padding-top: 8px; font-weight: 700; color: var(--c); font-size: 14px; }
 .labview a.btn,.labcard{text-decoration:none}
+
+.iconbtn.pdf-locked{opacity:.55;cursor:not-allowed}.iconbtn .lk{font-size:.8em;margin-right:2px}

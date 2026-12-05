@@ -30,18 +30,21 @@ for i, ex in enumerate(ex_blocks):
     ex = ex.replace(m.group(0), "")
     ex = ex.replace('<div class="ex">', "", 1)
     parts = ex.split('<div class="part">')
+    if len(parts) == 1:                      # exercise without parts: one solution block for the whole exercise
+        parts = ["", "</div>" + parts[0]]
     html = head + parts[0]
     for k, p in enumerate(parts[1:], start=1):
         ptitle, rest = p.split("</div>", 1)
-        rows = [r for r in rows_by_ex[i] if r[0].split(".")[0] == str(k)]
+        qn = re.findall(r'<span class="n">([^<]+)</span>', rest)
+        rows = [r for r in rows_by_ex[i] if r[0] in qn] or [r for r in rows_by_ex[i] if r[0].split(".")[0] == str(k)]
         marks = sum(float(r[2]) for r in rows)
         sol = "".join(f'<tr><td>{n}</td><td>{c}</td><td class="mk">{mk}</td></tr>' for n, c, mk in rows)
         block = (f'<div class="solbar"><button class="btn ghost" data-toggle-sol aria-expanded="false">Show solution</button>'
-                 f'<span class="solmeta">Part {k} · {marks:g} pts</span></div>'
+                 f'<span class="solmeta">{"Part " + str(k) if ptitle else "Whole exercise"} · {marks:g} pts</span></div>'
                  f'<div class="sol" hidden><table class="ms">{sol}</table></div>')
         idx = rest.rfind("</ol>")
         rest = rest[:idx + 5] + block + rest[idx + 5:]
-        html += f'<h4 class="parth">{ptitle}</h4>' + rest
+        html += (f'<h4 class="parth">{ptitle}</h4>' if ptitle else "") + rest
     html = html.rstrip()
     if html.endswith("</div>"):
         html = html[:-6]

@@ -71,19 +71,36 @@ window.LSP_LIBRARY = [
         tag: "Practice exam · 20 pts · 2 h · Independent exercises · 🔒 opens when your teacher decides",
         title: "Mixed Practice Exam 1",
         blurb: "An ice block on a loading ramp, an astronaut and her toolbox, a tuned mass damper: one exercise per chapter — energy graphs and friction, isolated system and centre of mass, reading x(t) and damping.",
-        href: "library/mx-exam-1/index.html"
+        href: "library/mx-exam-1/index.html",
+        pdf: "library/mx-exam-1/index.html#pdf"
       },
       {
         tag: "Practice exam · 20 pts · 2 h · Mixed exercises · 🔒 opens when your teacher decides",
         title: "Mixed Practice Exam 2",
         blurb: "Wagons coupling in a hump yard, a toy cannon whose recoil starts an oscillation, a pinball launcher whose plunger keeps oscillating: the three chapters mixed in each context.",
-        href: "library/mx-exam-2/index.html"
+        href: "library/mx-exam-2/index.html",
+        pdf: "library/mx-exam-2/index.html#pdf"
       },
       {
         tag: "Practice exam · 20 pts · 2 h · Mixed exercises · 🔒 opens when your teacher decides",
         title: "Mixed Practice Exam 3",
         blurb: "A pile driver, an oscillator read through its momentum p(t), a bobsleigh start with the athletes jumping in: energy, momentum and oscillations working together.",
-        href: "library/mx-exam-3/index.html"
+        href: "library/mx-exam-3/index.html",
+        pdf: "library/mx-exam-3/index.html#pdf"
+      },
+      {
+        tag: "Practice exam · 14 pts · 1 h 20 · 2 exercises · official MO exercise · 🔒 opens when your teacher decides",
+        title: "Mixed Practice Exam 4",
+        blurb: "A meeting in the skate park (energy, momentum, a soft collision and friction on the ramp), then the vertical spring exercise exactly as set in the official exam of 2015, 2nd session.",
+        href: "library/mx-exam-4/index.html",
+        pdf: "library/mx-exam-4/index.html#pdf"
+      },
+      {
+        tag: "Practice exam · 14 pts · 1 h 20 · 2 exercises · official MO exercise · 🔒 opens when your teacher decides",
+        title: "Mixed Practice Exam 5",
+        blurb: "Testing a bicycle helmet (energy, change of momentum and Newton's second law), then the spring stiffness after a collision exactly as set in the official exam of 2018, 2nd session.",
+        href: "library/mx-exam-5/index.html",
+        pdf: "library/mx-exam-5/index.html#pdf"
       }
     ]
   },
@@ -94,13 +111,15 @@ window.LSP_LIBRARY = [
         tag: "Class exam · 20 pts · 2 h · 🔒 opens in class",
         title: "Oscillations — Class Exam 1",
         blurb: "A block between two springs, a vertical spring, and an oscillator set in motion by a collision, then damped and maintained. We solve it together in class first; it opens here afterwards.",
-        href: "library/mo-exam-1/index.html"
+        href: "library/mo-exam-1/index.html",
+        pdf: "library/mo-exam-1/index.html#pdf"
       },
       {
         tag: "Class exam · 20 pts · 2 h · 🔒 opens in class",
         title: "Oscillations — Class Exam 2",
         blurb: "Reading a vertical oscillator, a glider between two identical springs with a KE = f(x²) graph and a failing air supply, and an elastic collision that starts the oscillator. Solved in class first.",
-        href: "library/mo-exam-2/index.html"
+        href: "library/mo-exam-2/index.html",
+        pdf: "library/mo-exam-2/index.html#pdf"
       }
     ]
   },

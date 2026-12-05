@@ -38,6 +38,14 @@ export async function initSolutions(ctx) {
 async function initPaper(box, { db, F, isAdmin }, then) {
   const slot = document.querySelector("[data-paper]"), cover = document.querySelector(".paper-cover");
   let opened = false;
+  // the PDF button is always visible: locked (🔒) until the exam is opened, then it downloads the printable paper
+  const pdfA = document.querySelector("[data-paper-pdf]");
+  if (pdfA) {
+    pdfA.hidden = false; pdfA.classList.add("pdf-locked");
+    pdfA.title = "Printable PDF: available as soon as your teacher opens this exam";
+    if (!pdfA.querySelector(".lk")) pdfA.insertAdjacentHTML("afterbegin", '<span class="lk">🔒</span>');
+    pdfA.addEventListener("click", (e) => { if (pdfA.classList.contains("pdf-locked")) { e.preventDefault(); if (cover) cover.scrollIntoView({ behavior: "smooth", block: "center" }); } });
+  }
   const open = async (keyB64) => {
     if (opened || !slot) return;
     try { slot.innerHTML = await decrypt(keyB64, box.paper); } catch (e) { console.warn("paper: wrong key", e); return; }
@@ -73,6 +81,8 @@ async function paperPdf(keyB64, file) {
     const bytes = b64(await decrypt(keyB64, b));
     a.href = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
     a.download = a.dataset.paperPdf || "exam.pdf"; a.hidden = false;
+    a.classList.remove("pdf-locked"); a.title = "Printable PDF"; const lk = a.querySelector(".lk"); if (lk) lk.remove();
+    if (location.hash === "#pdf") a.click();
   } catch (e) { console.warn("paper pdf", e); }
 }
 

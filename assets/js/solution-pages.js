@@ -7,8 +7,8 @@ export const PAGES = [
   "href": "chapters/electromagnetic-induction/index.html",
   "blocks": 35,
   "check": {
-   "iv": "30HBiZ83o7aQTOOe",
-   "ct": "DMRyq2XbKuWdCcAdjIN9JgcK1dLtIg=="
+   "iv": "vv4Rl9xvomR/lswh",
+   "ct": "bevpvDQuWDWXTDBYLiwDO/RUzJX0lg=="
   }
  },
  {
@@ -17,8 +17,8 @@ export const PAGES = [
   "href": "chapters/linear-momentum/index.html",
   "blocks": 35,
   "check": {
-   "iv": "l6Rk0g4UpTp06dg5",
-   "ct": "Y2xzteMRXE5LkLo4H13WXbUglrjHkQ=="
+   "iv": "/+XMAEL0mjffnB2f",
+   "ct": "0ryjGqCqlIpDT9UddZD7cAM3hhoaKQ=="
   }
  },
  {
@@ -27,8 +27,8 @@ export const PAGES = [
   "href": "chapters/mechanical-oscillations/index.html",
   "blocks": 34,
   "check": {
-   "iv": "n+LvpWlqOkAdHd2N",
-   "ct": "XjbYQn2Vny7hXb3p2d/DjcBNZBE2dg=="
+   "iv": "sF9AOhyraIiKsAtW",
+   "ct": "QthKYbkSgGMmKiWYDW4tFMjFhvS7Vw=="
   }
  },
  {
@@ -37,8 +37,8 @@ export const PAGES = [
   "href": "library/em-exam-1/index.html",
   "blocks": 9,
   "check": {
-   "iv": "v3ax0lMRCYj3fesj",
-   "ct": "/9k0Kd+buYqKGiwrGKhyOpzjVimhjg=="
+   "iv": "ll+bei+ZObdaQi8G",
+   "ct": "pkcuERMXMG8ElUn1exsaPDj5ayeIsw=="
   }
  },
  {
@@ -47,8 +47,8 @@ export const PAGES = [
   "href": "library/em-exam-2/index.html",
   "blocks": 8,
   "check": {
-   "iv": "IokPPITpfw5UX3CM",
-   "ct": "plWUJg3BBxss2bmLy5fMOK6tpA0GcQ=="
+   "iv": "lXkAz2u/KnC4sQG1",
+   "ct": "30cmBoKbCA6DF3qyN4aUROciy5eBAg=="
   }
  },
  {
@@ -57,8 +57,8 @@ export const PAGES = [
   "href": "library/em-exam-3/index.html",
   "blocks": 9,
   "check": {
-   "iv": "XKJKv1z1Gi/ikfRN",
-   "ct": "hQUY6hXl0lA9yFudMS0cbtfxfhkmnQ=="
+   "iv": "2FetFDLOyPGqm6nq",
+   "ct": "uFMwQbMCt8fXjh6Q5uiRov2ACqX9KA=="
   }
  },
  {
@@ -67,8 +67,8 @@ export const PAGES = [
   "href": "library/em-exam-4/index.html",
   "blocks": 9,
   "check": {
-   "iv": "1KfC6he3Rpcj8seQ",
-   "ct": "SpIZzjkfw2DcM73OL/37U4kjt/aviw=="
+   "iv": "2MBe1SLa0d/cJBZl",
+   "ct": "yyX+cOZXUjRObqd+dZ+IxHgMO+rBUQ=="
   }
  },
  {
@@ -77,8 +77,8 @@ export const PAGES = [
   "href": "library/energy-test-1/index.html",
   "blocks": 6,
   "check": {
-   "iv": "lFbzpifx8SNBKzmX",
-   "ct": "g13BKneKI+Nhhh62aGoUxIgBQA9xMw=="
+   "iv": "ImqAPzO8c6q/D7X4",
+   "ct": "CehzGcNOaYGiMzHG7rV9WrEeuG0yBQ=="
   }
  },
  {
@@ -87,8 +87,8 @@ export const PAGES = [
   "href": "library/energy-test-2/index.html",
   "blocks": 5,
   "check": {
-   "iv": "OVBWryD0AfRvI6An",
-   "ct": "RQYlduHoChzk51+kfVRjZCeUALgT/Q=="
+   "iv": "LQh5OU6J8twqDkqS",
+   "ct": "yqvcXiGZlUPQFD5xylKvWheDwrdR5g=="
   }
  },
  {
@@ -97,8 +97,8 @@ export const PAGES = [
   "href": "library/lm-practice-1/index.html",
   "blocks": 9,
   "check": {
-   "iv": "h6HqrXQ7hBNsZz/8",
-   "ct": "JW5jfEJoSpgIyNFihACcb/94eLCvUA=="
+   "iv": "EK1/HcLV8RMituS0",
+   "ct": "bxBltO1kbSoWwcfsf48PmD4km5kS5A=="
   }
  },
  {
@@ -109,8 +109,8 @@ export const PAGES = [
   "href": "library/mo-exam-1/index.html",
   "blocks": 1,
   "check": {
-   "iv": "8avtfz0wKI9dGO2Q",
-   "ct": "Ow0oveRWu6h3jikZ/qiP3gmbWwniMg=="
+   "iv": "TIDLMqLKh53960CV",
+   "ct": "reiuesA/VdgOZrn4q9FkK84RIYd6Vg=="
   }
  },
  {
@@ -120,8 +120,8 @@ export const PAGES = [
   "href": "library/mo-exam-1/index.html",
   "blocks": 9,
   "check": {
-   "iv": "5EU/Gn0UAJLYgo69",
-   "ct": "/VGbBqrTzesXz+kN/0U8oFefLavJ2A=="
+   "iv": "Y1gSdLLv+xRj3iu2",
+   "ct": "8GRxvTfGNHGanwhLJT13d0zaz6IEyQ=="
   }
  },
  {
@@ -132,8 +132,8 @@ export const PAGES = [
   "href": "library/mo-exam-2/index.html",
   "blocks": 1,
   "check": {
-   "iv": "zkbc6PsOnl/8zOtL",
-   "ct": "RxMzRDipL8OE+aWELCpawjc0k8q5hg=="
+   "iv": "XTZL5kZtKp90chUW",
+   "ct": "RMfBvwCv2yh33LdyLMLqzafLeTkHNw=="
   }
  },
  {
@@ -143,8 +143,8 @@ export const PAGES = [
   "href": "library/mo-exam-2/index.html",
   "blocks": 8,
   "check": {
-   "iv": "DEl5hYtxq34Go7R8",
-   "ct": "ISgicqaSTqARgQk4PYJ3/0PbzUf21A=="
+   "iv": "LV/004+fkOCmixJa",
+   "ct": "lxTa8FxN3AYeisLAfopfLDAZFsXSvA=="
   }
  },
  {
@@ -155,8 +155,8 @@ export const PAGES = [
   "href": "library/mx-exam-1/index.html",
   "blocks": 1,
   "check": {
-   "iv": "/KcUJ1swLL2r1Cjh",
-   "ct": "q7iMOaxC8hf+zL2EvoY7cdVmsFdbqw=="
+   "iv": "q6WeC0edVwdZ0Kn+",
+   "ct": "Zr8h1NGdWNQTiU10i2zW5tFGlTomWQ=="
   }
  },
  {
@@ -166,8 +166,8 @@ export const PAGES = [
   "href": "library/mx-exam-1/index.html",
   "blocks": 9,
   "check": {
-   "iv": "Xn43930ULB+uD/sH",
-   "ct": "xVPmf5zxt8CPTLF2bsGPE0i3nrdG/A=="
+   "iv": "kt0b5a6y33pobGVb",
+   "ct": "TKeKj5DeHkQKdHqfrS5cauDOeYIrog=="
   }
  },
  {
@@ -178,8 +178,8 @@ export const PAGES = [
   "href": "library/mx-exam-2/index.html",
   "blocks": 1,
   "check": {
-   "iv": "qqcjQ9eqdCMZ0NUa",
-   "ct": "DubQIRCBMBFbVodHH/66Cd1vKO103g=="
+   "iv": "q/X6hsicRbjfJeW5",
+   "ct": "JJ3YYxn0wqL9v66UJyZ4SgzxXy1MFA=="
   }
  },
  {
@@ -189,8 +189,8 @@ export const PAGES = [
   "href": "library/mx-exam-2/index.html",
   "blocks": 9,
   "check": {
-   "iv": "4h332d/6Hi8EgHcg",
-   "ct": "4jq2Jgtrisfuo8Oqs14KczAy0vkIkQ=="
+   "iv": "vSrCYfKbWbPxmtow",
+   "ct": "chrcLxpMAbQr8vyTL5qef9GPiUqHvw=="
   }
  },
  {
@@ -201,8 +201,8 @@ export const PAGES = [
   "href": "library/mx-exam-3/index.html",
   "blocks": 1,
   "check": {
-   "iv": "TvKBybwu0mxUC/rx",
-   "ct": "rnXKvKtRNlA5HRNA50ZH7NnU2sAexA=="
+   "iv": "LFy26qxdholJmKQD",
+   "ct": "UzHp28U8cDrPYuItf1l0lQzTYdPXkQ=="
   }
  },
  {
@@ -212,8 +212,54 @@ export const PAGES = [
   "href": "library/mx-exam-3/index.html",
   "blocks": 9,
   "check": {
-   "iv": "BrpSemp3WK9Z9v5T",
-   "ct": "/LBwcjJ/3fuuQr/MbtsLOu3rX+UHmg=="
+   "iv": "oWYSIrmty6qMcqwp",
+   "ct": "q+uF5e1RPCrcjOgOaf7NVSxXPrYU8g=="
+  }
+ },
+ {
+  "id": "mx-exam-4-paper",
+  "title": "Exam paper (blurred until you open it)",
+  "kind": "paper",
+  "parent": "Mixed Practice Exam 4",
+  "href": "library/mx-exam-4/index.html",
+  "blocks": 1,
+  "check": {
+   "iv": "GDvEe1MuspfjHHW8",
+   "ct": "EGtnHxupubyiUGP+NINN+ZC4+uBaUg=="
+  }
+ },
+ {
+  "id": "mx-exam-4",
+  "title": "Solutions",
+  "parent": "Mixed Practice Exam 4",
+  "href": "library/mx-exam-4/index.html",
+  "blocks": 6,
+  "check": {
+   "iv": "jCndqw64QJvBQeGP",
+   "ct": "WE8GnKCUbwSyPUSgz13kpoqlGC0sdg=="
+  }
+ },
+ {
+  "id": "mx-exam-5-paper",
+  "title": "Exam paper (blurred until you open it)",
+  "kind": "paper",
+  "parent": "Mixed Practice Exam 5",
+  "href": "library/mx-exam-5/index.html",
+  "blocks": 1,
+  "check": {
+   "iv": "CrSqI0SBf0J/8qV2",
+   "ct": "TvEoYMJHVC6ZuOYDqv4PK0m/N5NSug=="
+  }
+ },
+ {
+  "id": "mx-exam-5",
+  "title": "Solutions",
+  "parent": "Mixed Practice Exam 5",
+  "href": "library/mx-exam-5/index.html",
+  "blocks": 4,
+  "check": {
+   "iv": "WI+M0QqjapObj/CB",
+   "ct": "2XU72KOw9xMNrEY48Kzp56jqM7h8KQ=="
   }
  },
  {
@@ -223,8 +269,8 @@ export const PAGES = [
   "href": "official/linear-momentum/index.html#e2024-1-2",
   "blocks": 6,
   "check": {
-   "iv": "fVBPQ5x4h8SudDzX",
-   "ct": "KKFMKx1Nj/kWc6S66g3nzBuzzYFnlw=="
+   "iv": "DvHz8h/+eYnVol3G",
+   "ct": "OPm6pEkb+0AYumFZMTkrcB+FFbVCUg=="
   }
  },
  {
@@ -234,8 +280,8 @@ export const PAGES = [
   "href": "official/linear-momentum/index.html#e2023-1-1",
   "blocks": 7,
   "check": {
-   "iv": "IRigqF09jn2uFned",
-   "ct": "/pJ3uguEYb92tXe1uzLocnKv9l/Y8g=="
+   "iv": "zumt/9weiqj23OXh",
+   "ct": "EkRvf/25r+fVfDz4XgfI/wRFrSfaWw=="
   }
  },
  {
@@ -245,8 +291,8 @@ export const PAGES = [
   "href": "official/linear-momentum/index.html#e2022-2-2",
   "blocks": 7,
   "check": {
-   "iv": "Ljt1HUG01UFijbaK",
-   "ct": "YcFjdJFWxaWjbfqTgjcBsqlJ55C9IQ=="
+   "iv": "3l566wNJjtO6T2ph",
+   "ct": "u3Yc3VM+rUnmQTXMizwXwfq8AfJUiQ=="
   }
  },
  {
@@ -256,8 +302,8 @@ export const PAGES = [
   "href": "official/linear-momentum/index.html#e2022-1-1",
   "blocks": 5,
   "check": {
-   "iv": "/J5PaiHB4dk4Pdv7",
-   "ct": "H9uYvxpXXYbLePEvLhIcDpOL96Xixw=="
+   "iv": "c5We5A3Oeget466p",
+   "ct": "pr/xvLK+g8Zs0aB3R7Z/2yFNTh+fdQ=="
   }
  },
  {
@@ -267,8 +313,8 @@ export const PAGES = [
   "href": "official/linear-momentum/index.html#e2021-2-2",
   "blocks": 6,
   "check": {
-   "iv": "pSg7SReR2CSsFgzT",
-   "ct": "dBSTmPG9mY3mubNKmqKJODRIeF34Qg=="
+   "iv": "YNV+jc2yjNwOPNCz",
+   "ct": "nvkI4v6ckr0fKEff98aJFojAoBRLSg=="
   }
  },
  {
@@ -278,8 +324,8 @@ export const PAGES = [
   "href": "official/linear-momentum/index.html#e2016-2-2",
   "blocks": 6,
   "check": {
-   "iv": "7YGD+embEL5RKhEZ",
-   "ct": "RTt8XsaEUeaNIS+MF0yVEn/QpMs4dg=="
+   "iv": "hIrS5QZTNit00YCz",
+   "ct": "AAKIcdID69i0OSSoqhZkVQbioSPlFA=="
   }
  },
  {
@@ -289,8 +335,8 @@ export const PAGES = [
   "href": "official/linear-momentum/index.html#e2015-1-1",
   "blocks": 6,
   "check": {
-   "iv": "sf08aEitMQUiyN8m",
-   "ct": "47N/jfsDEqEhniXZg3RdVp/E2/8vDw=="
+   "iv": "BaD/VnENwEvbGb2h",
+   "ct": "qZfoXWgovMqCoqyQRksQGCQw1lY8Og=="
   }
  },
  {
@@ -300,8 +346,8 @@ export const PAGES = [
   "href": "official/linear-momentum/index.html#e2012-2-1",
   "blocks": 9,
   "check": {
-   "iv": "7Wo0TKbTBSVnY7K7",
-   "ct": "2lXJSdFlKGIXIKv55selDfdp8WlqeA=="
+   "iv": "38Et8Qp5T/T6XYie",
+   "ct": "iSxl4IBp2lsgCukyQAX3dCosK7HmPQ=="
   }
  },
  {
@@ -311,8 +357,8 @@ export const PAGES = [
   "href": "official/linear-momentum/index.html#e2010-2-3",
   "blocks": 8,
   "check": {
-   "iv": "+vDvkZPgsayDCTVY",
-   "ct": "+FjAhGQVloFfofHXdC7nPIxzHiP1pA=="
+   "iv": "DFEdFbK3oVTr+ASz",
+   "ct": "snJD7hO3TVl/tw8wQ0CVksG50hCpmw=="
   }
  },
  {
@@ -322,8 +368,8 @@ export const PAGES = [
   "href": "official/linear-momentum/index.html#e2007-2-1",
   "blocks": 4,
   "check": {
-   "iv": "H3//76SKRjgrsTCJ",
-   "ct": "E8SO532/FRE/ZuNBoFAgezjct3ICEQ=="
+   "iv": "3kZyB9jpmGWtZeGQ",
+   "ct": "z2bW+2NLxWyFlp0XzhrslNXcgILyoA=="
   }
  },
  {
@@ -333,8 +379,8 @@ export const PAGES = [
   "href": "official/linear-momentum/index.html#e2006-1-1",
   "blocks": 5,
   "check": {
-   "iv": "p7/sygqxrRYE0sSE",
-   "ct": "dALZMWI076503Qpbc+d6u8zTCHuiJQ=="
+   "iv": "gfU6MaLF1Wl4nBVy",
+   "ct": "oHhKS+sqshw5MIJf5RHFtQMN4El/Mg=="
   }
  },
  {
@@ -344,8 +390,8 @@ export const PAGES = [
   "href": "official/linear-momentum/index.html#e2004-2-1",
   "blocks": 4,
   "check": {
-   "iv": "9o6Y/QV0PyqBEog0",
-   "ct": "PPcxoEEOEuP0MCQOwYePfnrTCt3AOg=="
+   "iv": "925NxEYfXKf51HdB",
+   "ct": "T5JM8OzYXqrrqR8CZ+8nBJ9QSA0Fbg=="
   }
  },
  {
@@ -355,8 +401,8 @@ export const PAGES = [
   "href": "official/linear-momentum/index.html#e2002-2-1",
   "blocks": 7,
   "check": {
-   "iv": "uR3lAoN1xtQA214L",
-   "ct": "5UBktwqb73a0mJ1uvtdoRJwwwx5vJQ=="
+   "iv": "sNkBv/c7Zs5MX6c5",
+   "ct": "isIR+HMrA9Thu/sLCc1QgMnjZXYlAQ=="
   }
  },
  {
@@ -366,8 +412,8 @@ export const PAGES = [
   "href": "official/linear-momentum/index.html#e2002-1-1",
   "blocks": 7,
   "check": {
-   "iv": "XV6VDnE0UzevJjeP",
-   "ct": "uG9g2VmDPBip1lI4y73JkQFsvKoHUQ=="
+   "iv": "pF1Vua/QNJ787fuf",
+   "ct": "EMuesV7ZE72cFi9SJTCQHu2Yz/FkiQ=="
   }
  },
  {
@@ -377,8 +423,8 @@ export const PAGES = [
   "href": "official/linear-momentum/index.html#e2001-2-1",
   "blocks": 5,
   "check": {
-   "iv": "gckqk6lZXxlvhtU9",
-   "ct": "pNm6cCZ11fLKe90DdICjCIkrMFvqXQ=="
+   "iv": "pkeGamUpZPjVFGFr",
+   "ct": "SjBIwX8rxHamZmYHeISTrDOUWL5aHw=="
   }
  },
  {
@@ -388,8 +434,8 @@ export const PAGES = [
   "href": "official/linear-momentum/index.html#esample-2-2",
   "blocks": 6,
   "check": {
-   "iv": "J7ZpfNDn7SfKgexy",
-   "ct": "IvRFLvA2JeMLhu/aSePEgdVTjrulpQ=="
+   "iv": "6pz01mnTVanknXME",
+   "ct": "d99l2WEoPppkfKlADgV9mYQW9mPGpA=="
   }
  },
  {
@@ -399,8 +445,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2022-2-1",
   "blocks": 9,
   "check": {
-   "iv": "Mg4HGwLejJLb6r00",
-   "ct": "9FRTJhV6MRxkCPBMYJkA+MtXIhSeyg=="
+   "iv": "0DBYPfX+R634ycQs",
+   "ct": "IDJnCnekd+UhqMYktf0bGN+LmG/UxA=="
   }
  },
  {
@@ -410,8 +456,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2022-1-2",
   "blocks": 8,
   "check": {
-   "iv": "9SiaijbjTSj4NrqD",
-   "ct": "NvgiWSMfU98o7RZwRrK2UN4mbLEqpw=="
+   "iv": "cf7fs/NFjpYWU4fh",
+   "ct": "FBkqNa4f9NkEXjOKacxdDH3d5TJ8Mw=="
   }
  },
  {
@@ -421,8 +467,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2021-2-1",
   "blocks": 9,
   "check": {
-   "iv": "Tmh/ZLpMJW5F14d0",
-   "ct": "SAbhJfqkpimaPvYxcLd8N/x+XGQllA=="
+   "iv": "n4mPgEBkMvNgLtO8",
+   "ct": "UQEigYfnpGIFJwvloqUB8jjHj0g3CA=="
   }
  },
  {
@@ -432,8 +478,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2021-1-1",
   "blocks": 7,
   "check": {
-   "iv": "lkib6eafu3tt4ebV",
-   "ct": "epjZ9R9sl2snhc4oe7Hb8tjf7KDdVg=="
+   "iv": "dSxa3PwkEeJfqWgL",
+   "ct": "NVEXUjbrL2vwLX3ByLQz/TGcZL+k9g=="
   }
  },
  {
@@ -443,8 +489,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2019-2-2",
   "blocks": 5,
   "check": {
-   "iv": "bXvIrfsnVjrLym/P",
-   "ct": "DZPr0biWrSVsvC2VzC8Fhh+Id+dMsA=="
+   "iv": "/qVk8Gyq26+KUFrV",
+   "ct": "BgzhS+nZ/sMvVlUzSYCY+STmDr77Ng=="
   }
  },
  {
@@ -454,8 +500,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2019-1-1",
   "blocks": 9,
   "check": {
-   "iv": "IJaWIU1YccMhdQdL",
-   "ct": "8cFqsitkk3Spot8fTwIIH8G+w/QRmA=="
+   "iv": "3/jIJD4Sl5bGQyKq",
+   "ct": "TBeFBpVZx6erIj4mK9xj8fuKTgpMHQ=="
   }
  },
  {
@@ -465,8 +511,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2018-2-1",
   "blocks": 7,
   "check": {
-   "iv": "crz7HpnpuUNf/bdg",
-   "ct": "TqHaZ4lPV3vOYZJb4RW+uEJd2q8sxA=="
+   "iv": "CaPZpZ1YEBwtK1q3",
+   "ct": "2z/jRFR95JGB+SpmD2Rg6xCdlc6mfA=="
   }
  },
  {
@@ -476,8 +522,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2017-2-3",
   "blocks": 8,
   "check": {
-   "iv": "7Ke4sIyNO1m8/IcJ",
-   "ct": "0hG/VLHcinq/3ddjbrXLpilkWgXfyg=="
+   "iv": "j5qt7KoMqBlxXnd/",
+   "ct": "YZLqw+LXJ/2WNYJehzq8YdPzLV0hSA=="
   }
  },
  {
@@ -487,8 +533,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2017-1-1",
   "blocks": 6,
   "check": {
-   "iv": "PJkPpFiOevagr8am",
-   "ct": "8YshPydziQGAYSBIyb9702cy9DgQ9w=="
+   "iv": "VgOcVWwsM8TxzwNJ",
+   "ct": "yD9PbrbqtigWzOKvMUMuQ/ZHOOc63A=="
   }
  },
  {
@@ -498,8 +544,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2016-1-1",
   "blocks": 8,
   "check": {
-   "iv": "sJJ7tUtXB9wZ8eyY",
-   "ct": "BeTcCV7mwnNinhyF/k/BDfi5LjJztw=="
+   "iv": "cYDQhF1JQsmlt6eK",
+   "ct": "rYnxbyZDarj5/2cQBjDRsWHYT4jmhw=="
   }
  },
  {
@@ -509,8 +555,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2015-2-2",
   "blocks": 8,
   "check": {
-   "iv": "wOl0gf5ctYZqgJb5",
-   "ct": "Y7xvy1617Rbbh2qxyudNoe8DIwh1RA=="
+   "iv": "1WCYGfaATks1Or0v",
+   "ct": "zuPRMkW8jR8CFuK1LEfXtOxtcTaadA=="
   }
  },
  {
@@ -520,8 +566,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2013-2-2",
   "blocks": 6,
   "check": {
-   "iv": "IMRfVYWYjRU4JhRa",
-   "ct": "D/2YC96NMmhhajKUKcj2GUCUCsDRhQ=="
+   "iv": "G5bcIy1vuYFfBKT+",
+   "ct": "hrcbkZNVlzM6JD1sTDkBAWB97bknHw=="
   }
  },
  {
@@ -531,8 +577,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2013-1-1",
   "blocks": 5,
   "check": {
-   "iv": "ErQL9+07/X+8UH2p",
-   "ct": "X//QEpG0BhC+CU7IG+jb3L6ip6ITFg=="
+   "iv": "Fhcr9mNiE2q19q8c",
+   "ct": "S7UJkaGfO/F+3KHdLtAyDc/qtf2XrA=="
   }
  },
  {
@@ -542,8 +588,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2012-1-1",
   "blocks": 8,
   "check": {
-   "iv": "+FAC6TfkSJau/ccA",
-   "ct": "3wQEKSL27XV3Rn+WMzezu/P7C0gmug=="
+   "iv": "m7r1KsD5Due16+DW",
+   "ct": "O4AhA+sH6woUB0Wm2Faoz1kpPnt2VQ=="
   }
  },
  {
@@ -553,8 +599,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2011-1-1",
   "blocks": 7,
   "check": {
-   "iv": "0poB963DPED4uJ+H",
-   "ct": "I2n3pv+iZbUeqx+Wu7W04VIBB33qzw=="
+   "iv": "T2ana1nL0+BuKTXY",
+   "ct": "N0tkLNo3f0weAQu5UdHuHoreZ4uxNA=="
   }
  },
  {
@@ -564,8 +610,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2009-2-2",
   "blocks": 6,
   "check": {
-   "iv": "XS3rgvAtlE04jrlY",
-   "ct": "/0onXCYhQa5EqZ9RBnSde0IxRpgREg=="
+   "iv": "zs7CNnXn/PMTzz9p",
+   "ct": "CnimsuvEzXJVZ9A8wJHxJutFLXUDRQ=="
   }
  },
  {
@@ -575,8 +621,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2009-1-1",
   "blocks": 7,
   "check": {
-   "iv": "0OAfbuMdBaTD3QWo",
-   "ct": "6eiKyvh2OLQBv+7TH8U40W1rCzSdoQ=="
+   "iv": "KK/L+fiXiBsz+EZg",
+   "ct": "qyajBGKUTzQsVY0jrf5YB39hLqsHWQ=="
   }
  },
  {
@@ -586,8 +632,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2008-2-1",
   "blocks": 3,
   "check": {
-   "iv": "LmK4t0CWMUH7AbuK",
-   "ct": "RU6qTwkV7E4p9GIY28N5K+wOvH+iaA=="
+   "iv": "DpDP7hjOfkxkL1uU",
+   "ct": "2q9sfIFnbkmkKoeXiV1XinPVXHN2tQ=="
   }
  },
  {
@@ -597,8 +643,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2008-1-1",
   "blocks": 6,
   "check": {
-   "iv": "y9XrrI5tl2scKLKJ",
-   "ct": "dqFiStgXNYTGKcSpHNFlnjaLl5hHQw=="
+   "iv": "7C7DSo3QlSw9ab+A",
+   "ct": "lsOyMq5A/AFqub7KZ7ByavVb5vEvUA=="
   }
  },
  {
@@ -608,8 +654,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2007-1-1",
   "blocks": 7,
   "check": {
-   "iv": "7bly0Z8XNIlsHXWz",
-   "ct": "NFAjVyk6kpincze4N8BtROigSOXV7w=="
+   "iv": "Mo1PKg+1uvQSPYOK",
+   "ct": "mtAnXODEVIjRpMHVVPyTM0q6lORFJQ=="
   }
  },
  {
@@ -619,8 +665,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2006-2-1",
   "blocks": 5,
   "check": {
-   "iv": "s9Xk7D8OWVMW/nLL",
-   "ct": "c2VQgLIO99yNUwfZTFvURy9KI/Zmhw=="
+   "iv": "hPFLtMbkkzmAMVjJ",
+   "ct": "vrBh/5XZrY7o5btU523OYa1uNotDlw=="
   }
  },
  {
@@ -630,8 +676,8 @@ export const PAGES = [
   "href": "official/mechanical-oscillations/index.html#e2005-2-1",
   "blocks": 5,
   "check": {
-   "iv": "TqnR7DKK/V1hEuJG",
-   "ct": "qQqPP3lURNG+gbgZP/KId10NOU6b5w=="
+   "iv": "2HfrGVP5AboBwixm",
+   "ct": "XraaFwR9hKKF4ynbVOm8BE7GM5M+Og=="
   }
  }
 ];
