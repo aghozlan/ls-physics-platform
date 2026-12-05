@@ -98,7 +98,7 @@ window.LSP_LIBRARY = [
       {
         tag: "Practice exam · 14 pts · 1 h 20 · 2 exercises · official MO exercise · 🔒 opens when your teacher decides",
         title: "Mixed Practice Exam 5",
-        blurb: "Testing a bicycle helmet (energy, change of momentum and Newton's second law), then the spring stiffness after a collision exactly as set in the official exam of 2018, 2nd session.",
+        blurb: "Testing a bicycle helmet (energy, change of momentum and Newton's second law), then the harmonic oscillator and its energies exactly as set in the official exam of 2016, 1st session.",
         href: "library/mx-exam-5/index.html",
         pdf: "library/mx-exam-5/index.html#pdf"
       }
