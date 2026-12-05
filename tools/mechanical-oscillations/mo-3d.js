@@ -106,14 +106,16 @@ function lab(root) {
   const mPlus = mk(0xc2611b), mMinus = mk(0xc2611b);
 
   // physics state (SI); scene: 1 unit = 10 cm
-  const P = { m: 0.25, k: 25, h: 0 }; let s = { x: 0.04, v: 0, t: 0 }, run = false, hist = [], Xamp = 0.04, slow = 1, dragging = false;
-  const R = (n) => root.querySelector(`input[name="${n}"]`);
-  ["m", "k", "h"].forEach((n) => L.bindRange(root, n, (v) => { P[n] = v; if (!run) drawHud(); }));
+  const P = { m: 0.25, k: 25, h: 0, v0: 0 }; let s = { x: 0.04, v: 0, t: 0, x0: 0.04, v0: 0 }, run = false, hist = [], Xamp = 0.04, slow = 1, dragging = false;
+  const H = energyHud(hud);
+  const fresh = (x, v) => { s = { x, v, t: 0, x0: x, v0: v }; hist = []; Xamp = phaseOf(x, v, Math.sqrt(P.k / P.m)).Xm; };
+  ["m", "k", "h"].forEach((n) => L.bindRange(root, n, (v) => { P[n] = v; if (s.t === 0) fresh(s.x0, s.v0); if (!run) drawHud(); }));
+  if (root.querySelector('input[name="v0"]')) L.bindRange(root, "v0", (v) => { P.v0 = v; if (!run && s.t === 0) fresh(s.x0, v); drawHud(); });
   const playB = root.querySelector('[data-act="play"]');
   const setRun = (r) => { run = r; playB.textContent = r ? "❚❚ Pause" : "▶ Release"; };
   playB.addEventListener("click", () => setRun(!run));
-  root.querySelector('[data-act="launch"]').addEventListener("click", () => { s = { x: 0, v: 0.4, t: 0 }; hist = []; Xamp = 0.4 / Math.sqrt(P.k / P.m); setRun(true); });
-  root.querySelector('[data-act="reset"]').addEventListener("click", () => { s = { x: 0.04, v: 0, t: 0 }; hist = []; Xamp = 0.04; setRun(false); });
+  root.querySelector('[data-act="launch"]').addEventListener("click", () => { fresh(0, 0.4); setRun(true); });
+  root.querySelector('[data-act="reset"]').addEventListener("click", () => { fresh(0.04, P.v0); setRun(false); });
   root.querySelector('[data-act="slow"]').addEventListener("click", (e) => { slow = slow === 1 ? 0.25 : 1; e.target.textContent = slow === 1 ? "🐢 Slow motion" : "🐇 Real speed"; });
   root.querySelectorAll("[data-cam]").forEach((b) => b.addEventListener("click", () => {
     const v = { "3d": [10.5, 0.5, 0.36], front: [10, 0, 0.1], top: [10, 0, 1.3] }[b.dataset.cam]; [cam.r, cam.yaw, cam.pitch] = v; applyCam();
@@ -128,27 +130,19 @@ function lab(root) {
   renderer.domElement.addEventListener("pointermove", (e) => {
     if (!dragging) { pick(e); renderer.domElement.style.cursor = ray.intersectObject(shell).length ? "grab" : (e.pointerType === "mouse" ? "move" : ""); return; }
     pick(e); const p = new THREE.Vector3(); ray.ray.intersectPlane(plane, p);
-    if (p) { s = { x: Math.max(-0.08, Math.min(0.08, p.x / S)), v: 0, t: 0 }; hist = []; Xamp = Math.abs(s.x); }
+    if (p) fresh(Math.max(-0.08, Math.min(0.08, p.x / S)), P.v0);
   });
-  const endDrag = () => { if (dragging) { dragging = false; cam.lock = false; if (Math.abs(s.x) > 0.003) setRun(true); } };
+  const endDrag = () => { if (dragging) { dragging = false; cam.lock = false; if (Math.abs(s.x) > 0.003 || Math.abs(s.v) > 0.01) setRun(true); } };
   renderer.domElement.addEventListener("pointerup", endDrag); renderer.domElement.addEventListener("pointercancel", endDrag);
 
-  function hudSize() { hg = L.canvas(hud, +hud.dataset.aspect); }
+  function hudSize() { H.size(); }
   function drawHud() {
-    if (!hg) return; const ctx = hg.ctx, W = hg.w, H = hg.h, c = { ink: css("--ink"), muted: css("--muted"), chap: css("--chap"), acc: css("--accent"), ok: css("--ok"), grid: css("--grid") };
-    ctx.clearRect(0, 0, W, H);
-    const ME = 0.5 * P.m * s.v * s.v + 0.5 * P.k * s.x * s.x, KE = 0.5 * P.m * s.v * s.v, EP = 0.5 * P.k * s.x * s.x, Emax = Math.max(ME, 0.5 * P.k * Xamp * Xamp, 1e-6) * 1.1;
-    const bw = 22; [["KE", KE, c.ok], ["EPE", EP, c.acc], ["ME", ME, c.chap]].forEach(([n, E, cc], i) => {
-      const x0 = 10 + i * (bw + 8), hh = (H - 34) * E / Emax; ctx.fillStyle = cc; ctx.fillRect(x0, H - 20 - hh, bw, hh);
-      ctx.fillStyle = c.ink; ctx.font = "700 11px sans-serif"; ctx.textAlign = "center"; ctx.fillText(n, x0 + bw / 2, H - 6);
-    });
-    const l = 10 + 3 * (bw + 8) + 30, r = W - 8, t = 8, b = H - 18, span = 4, t0 = Math.max(0, s.t - span), Y = (x) => (t + b) / 2 - x / 0.09 * (b - t) / 2, X = (tt) => l + (tt - t0) / span * (r - l);
-    ctx.strokeStyle = c.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(l, Y(0)); ctx.lineTo(r, Y(0)); ctx.moveTo(l, t); ctx.lineTo(l, b); ctx.stroke();
-    ctx.fillStyle = c.muted; ctx.font = "12px sans-serif"; ctx.textAlign = "left"; ctx.fillText("x(t) live", l + 6, t + 10);
-    ctx.strokeStyle = c.chap; ctx.lineWidth = 2.4; ctx.beginPath(); hist.forEach(([tt, x], i) => (i ? ctx.lineTo(X(tt), Y(x)) : ctx.moveTo(X(tt), Y(x)))); ctx.stroke();
-    const w0 = Math.sqrt(P.k / P.m), crit = 2 * Math.sqrt(P.k * P.m);
-    chips(out, [["x =", F(s.x * 100, 2) + " cm"], ["v =", F(s.v, 2) + " m/s"], ["ω₀ =", F(w0, 2) + " rad/s"], ["T₀ = 2π√(m/k) =", F(2 * Math.PI / w0, 3) + " s", "good"],
-      ["mode:", P.h === 0 ? "undamped (ideal)" : P.h < crit ? "pseudo-periodic" : "aperiodic"]]);
+    const KE = 0.5 * P.m * s.v * s.v, EP = 0.5 * P.k * s.x * s.x, w0 = Math.sqrt(P.k / P.m), crit = 2 * Math.sqrt(P.k * P.m), ic = phaseOf(s.x0, s.v0, w0);
+    const ph = P.h === 0 && ic.Xm > 1e-4 ? { Xm: ic.Xm, phi: ic.phi, theta: w0 * s.t + ic.phi } : null;
+    H.draw([["KE", KE, css("--ok")], ["EPE", EP, css("--accent")], ["ME", KE + EP, css("--chap")]], [[hist, css("--chap")]], s.t, 0.09, ph ? "rotating vector  ·  x(t) live" : "x(t) live", ph);
+    chips(out, [["x₀ =", F(s.x0 * 100, 2) + " cm"], ["v₀ =", F(s.v0, 2) + " m/s"], ["X<sub>m</sub> =", F(ic.Xm * 100, 2) + " cm"], ["φ =", phiText(ic.phi), "good"],
+      ["ω₀ =", F(w0, 2) + " rad/s"], ["T₀ = 2π√(m/k) =", F(2 * Math.PI / w0, 3) + " s", "good"], ["x =", F(s.x * 100, 2) + " cm"],
+      ["mode:", P.h === 0 ? "undamped (ideal)" : P.h < crit ? "pseudo-periodic" : "aperiodic"], ic.Xm > 0.095 ? ["⚠", "amplitude too large for the track: lower v₀", "bad"] : null].filter(Boolean));
   }
   function size() {
     const w = host.clientWidth, h = Math.round(w * (w < 560 ? 0.75 : 0.46)); renderer.setSize(w, h, false);
@@ -308,17 +302,39 @@ function dragOn(st, objs, onStart, onMove, onEnd) {
   dom.addEventListener("pointerup", end); dom.addEventListener("pointercancel", end);
   return () => on;
 }
+/* initial conditions (x0, v0) → amplitude and initial phase of x = Xm sin(ω0 t + φ) */
+function phaseOf(x0, v0, w0) { const Xm = Math.hypot(x0, v0 / w0); return { Xm, phi: Xm < 1e-6 ? 0 : Math.atan2(x0, v0 / w0) }; }
+function phiText(phi) {
+  const fr = [[0, "0"], [1 / 6, "π/6"], [1 / 4, "π/4"], [1 / 3, "π/3"], [1 / 2, "π/2"], [2 / 3, "2π/3"], [3 / 4, "3π/4"], [5 / 6, "5π/6"], [1, "π"]];
+  const q = phi / Math.PI, f = fr.find(([v]) => Math.abs(Math.abs(q) - v) < 0.012);
+  const nice = f ? (f[0] === 0 ? "0" : (q < 0 && f[0] !== 1 ? "−" : "") + f[1]) : null;
+  return L.fmt(phi, 2) + " rad" + (nice && nice !== "0" ? " = " + nice : "") + " (" + Math.round(phi * 180 / Math.PI) + "°)";
+}
 function energyHud(hud) {
   let hg = null;
   const size = () => { hg = L.canvas(hud, +hud.dataset.aspect); };
-  return { size, draw(bars, traces, tNow, xmax, title) {
+  return { size, draw(bars, traces, tNow, xmax, title, ph) {
     if (!hg) return; const ctx = hg.ctx, W = hg.w, H = hg.h, c = { ink: css("--ink"), muted: css("--muted"), grid: css("--grid") };
     ctx.clearRect(0, 0, W, H);
     const bw = W < 500 ? 16 : 22, base = H - 20, top = 10, emax = Math.max(1e-6, ...bars.map((b) => Math.abs(b[1]))) * 1.08, neg = bars.some((b) => b[1] < -1e-9);
     const zero = neg ? top + (base - top) * 0.62 : base, sc = (neg ? (zero - top) : (base - top)) / emax;
     bars.forEach(([n, E, cc], i) => { const x0 = 8 + i * (bw + 7), hh = E * sc; ctx.fillStyle = cc; ctx.fillRect(x0, hh >= 0 ? zero - hh : zero, bw, Math.abs(hh)); ctx.fillStyle = c.ink; ctx.font = `700 ${W < 500 ? 9 : 11}px sans-serif`; ctx.textAlign = "center"; ctx.fillText(n, x0 + bw / 2, H - 6); });
     ctx.strokeStyle = c.grid; ctx.beginPath(); ctx.moveTo(6, zero); ctx.lineTo(8 + bars.length * (bw + 7), zero); ctx.stroke();
-    const l = 8 + bars.length * (bw + 7) + 26, r = W - 8, t = 8, b = H - 16, span = 4, t0 = Math.max(0, tNow - span), Y = (x) => (t + b) / 2 - x / xmax * (b - t) / 2, X = (tt) => l + (tt - t0) / span * (r - l);
+    const t = 8, b = H - 16, cy = (t + b) / 2, Rmax = (b - t) / 2, pw = ph ? 2 * Rmax + 34 : 0, px = 8 + bars.length * (bw + 7) + 18 + Rmax;
+    let l = 8 + bars.length * (bw + 7) + 26 + pw; const r = W - 8, span = 4, t0 = Math.max(0, tNow - span), Y = (x) => cy - x / xmax * Rmax, X = (tt) => l + (tt - t0) / span * (r - l);
+    if (ph) {   // rotating vector: length Xm, angle ω0t + φ from the horizontal axis; its projection on the vertical axis is x
+      const Rv = Math.min(Rmax, ph.Xm / xmax * Rmax), th = ph.theta, tipX = px + Rv * Math.cos(th), tipY = cy - Rv * Math.sin(th);
+      ctx.strokeStyle = c.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(px, cy, Rv, 0, 2 * Math.PI); ctx.moveTo(px - Rmax, cy); ctx.lineTo(px + Rmax, cy); ctx.moveTo(px, t); ctx.lineTo(px, b); ctx.stroke();
+      const sx = px + Rv * Math.cos(ph.phi), sy = cy - Rv * Math.sin(ph.phi);
+      ctx.strokeStyle = "#9aa3ad"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(px, cy); ctx.lineTo(sx, sy); ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = "#d1453b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, cy, Math.min(18, Rv * 0.45), 0, -ph.phi, ph.phi > 0); ctx.stroke();
+      ctx.fillStyle = "#d1453b"; ctx.font = `700 ${W < 500 ? 11 : 14}px sans-serif`; ctx.textAlign = "left"; ctx.fillText("φ", px + 6, cy - (ph.phi >= 0 ? 6 : -16));
+      ctx.strokeStyle = css("--chap"); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px, cy); ctx.lineTo(tipX, tipY); ctx.stroke();
+      ctx.fillStyle = css("--chap"); ctx.beginPath(); ctx.arc(tipX, tipY, 4.5, 0, 2 * Math.PI); ctx.fill();
+      ctx.fillStyle = "#d1453b"; ctx.beginPath(); ctx.arc(px, tipY, 4, 0, 2 * Math.PI); ctx.fill();
+      ctx.strokeStyle = "rgba(209,69,59,.55)"; ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(tipX, tipY); ctx.lineTo(r, tipY); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = c.muted; ctx.font = `${W < 500 ? 10 : 12}px sans-serif`; ctx.textAlign = "center"; ctx.fillText("x", px - 8, t + 10);
+    }
     ctx.strokeStyle = c.grid; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(l, Y(0)); ctx.lineTo(r, Y(0)); ctx.moveTo(l, t); ctx.lineTo(l, b); ctx.stroke();
     ctx.fillStyle = c.muted; ctx.font = "12px sans-serif"; ctx.textAlign = "left"; ctx.fillText(title, l + 6, t + 10);
     traces.forEach(([data, color, dash]) => { ctx.strokeStyle = color; ctx.lineWidth = 2.4; ctx.setLineDash(dash ? [6, 5] : []); ctx.beginPath(); let f = true; data.forEach(([tt, x]) => { if (tt < t0) return; f ? ctx.moveTo(X(tt), Y(x)) : ctx.lineTo(X(tt), Y(x)); f = false; }); ctx.stroke(); });
@@ -369,19 +385,22 @@ function twoSprings(root) {
   const lT1 = label3d("T₁", "#2f80ed", 0.58), lT2 = label3d("T₂", "#e67e22", 0.58), lR = label3d("ΣF", "#d1453b", 0.58); [lT1, lT2, lR].forEach((s) => scene.add(s));
   const mk = () => { const m = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.9, 1.25), new THREE.MeshBasicMaterial({ color: 0xc2611b, transparent: true, opacity: 0.55 })); m.position.y = 0.25; scene.add(m); return m; };
   const mP = mk(), mM = mk();
-  const P = { k1: 30, k2: 10, m: 0.4 }; let mode = "sides", ghost = true, s = { x: 0.04, v: 0, t: 0 }, g = { x: 0.04, v: 0 }, run = false, hist = [], histG = [], slow = 1, Xamp = 0.04;
-  ["k1", "k2", "m"].forEach((n) => L.bindRange(root, n, (v) => { P[n] = v; }));
+  const P = { k1: 30, k2: 10, m: 0.4, v0: 0 }; let mode = "sides", ghost = true, s = { x: 0.04, v: 0, t: 0, x0: 0.04, v0: 0 }, g = { x: 0.04, v: 0 }, run = false, hist = [], histG = [], slow = 1, Xamp = 0.04;
+  const w0 = () => Math.sqrt((P.k1 + P.k2) / P.m);
+  const fresh = (x, v) => { s = { x, v, t: 0, x0: x, v0: v }; g = { x, v }; hist = []; histG = []; Xamp = phaseOf(x, v, w0()).Xm; };
+  ["k1", "k2", "m"].forEach((n) => L.bindRange(root, n, (v) => { P[n] = v; if (s.t === 0) fresh(s.x0, s.v0); }));
+  if (root.querySelector('input[name="v0"]')) L.bindRange(root, "v0", (v) => { P.v0 = v; if (!run && s.t === 0) fresh(s.x0, v); });
   const playB = root.querySelector('[data-act="play"]');
   const setRun = (r) => { run = r; playB.textContent = r ? "❚❚ Pause" : "▶ Release"; };
   playB.addEventListener("click", () => setRun(!run));
-  root.querySelector('[data-act="reset"]').addEventListener("click", () => { s = { x: 0.04, v: 0, t: 0 }; g = { x: 0.04, v: 0 }; hist = []; histG = []; Xamp = 0.04; setRun(false); });
+  root.querySelector('[data-act="reset"]').addEventListener("click", () => { fresh(0.04, P.v0); setRun(false); });
   root.querySelector('[data-act="slow"]').addEventListener("click", (e) => { slow = slow === 1 ? 0.25 : 1; e.target.textContent = slow === 1 ? "🐢 Slow motion" : "🐇 Real speed"; });
   const gB = root.querySelector('[data-act="ghost"]'); gB.classList.add("on");
   gB.addEventListener("click", () => { ghost = !ghost; gB.classList.toggle("on", ghost); });
   root.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => { mode = b.dataset.mode; root.querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("on", x === b)); }));
   root.querySelector('[data-mode="sides"]').classList.add("on");
   const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-  const dragging = dragOn(st, [A.shell], () => setRun(false), (ray) => { const p = new THREE.Vector3(); if (ray.ray.intersectPlane(plane, p)) { const x = Math.max(-0.08, Math.min(0.08, p.x / S)); s = { x, v: 0, t: 0 }; g = { x, v: 0 }; hist = []; histG = []; Xamp = Math.abs(x); } }, () => { if (Math.abs(s.x) > 0.003) setRun(true); });
+  const dragging = dragOn(st, [A.shell], () => setRun(false), (ray) => { const p = new THREE.Vector3(); if (ray.ray.intersectPlane(plane, p)) { fresh(Math.max(-0.08, Math.min(0.08, p.x / S)), P.v0); } }, () => { if (Math.abs(s.x) > 0.003 || Math.abs(s.v) > 0.01) setRun(true); });
   const placeSpring = (sp, x1, x2, y, z, r) => { sp.position.set(Math.min(x1, x2), y, z); sp.scale.set(Math.abs(x2 - x1), r, r); sp.rotation.y = 0; };
   H.size(); st.onSize.push(() => H.size());
   let last = 0;
@@ -414,9 +433,11 @@ function twoSprings(root) {
     mP.visible = mM.visible = Xamp > 0.003; mP.position.x = Xamp * S; mM.position.x = -Xamp * S;
     renderer.render(scene, camera);
     const KE = 0.5 * P.m * s.v * s.v, EPE = 0.5 * K * s.x * s.x;
-    H.draw([["KE", KE, css("--ok")], ["EPE", EPE, css("--accent")], ["ME", KE + EPE, css("--chap")]], [[hist, css("--chap")], ghost ? [histG, "#9aa3ad", true] : [[], "#000"]], s.t, 0.09, ghost ? "x(t): two springs (solid), k₁ alone (dashed)" : "x(t)");
+    const ic = phaseOf(s.x0, s.v0, w0()), ph = ic.Xm > 1e-4 ? { Xm: ic.Xm, phi: ic.phi, theta: w0() * s.t + ic.phi } : null;
+    H.draw([["KE", KE, css("--ok")], ["EPE", EPE, css("--accent")], ["ME", KE + EPE, css("--chap")]], [[hist, css("--chap")], ghost ? [histG, "#9aa3ad", true] : [[], "#000"]], s.t, 0.09, ghost ? "x(t): two springs (solid), k₁ alone (dashed)" : "x(t)", ph);
     const T0 = 2 * Math.PI * Math.sqrt(P.m / K), Tg = 2 * Math.PI * Math.sqrt(P.m / P.k1);
-    chips(out, [["k = k₁ + k₂ =", K + " N/m", "good"], ["T₀ = 2π√(m/(k₁+k₂)) =", F(T0, 3) + " s", "good"], ghost ? ["with k₁ alone: T =", F(Tg, 3) + " s"] : null, ["x =", F(s.x * 100, 2) + " cm"],
+    chips(out, [["k = k₁ + k₂ =", K + " N/m", "good"], ["T₀ = 2π√(m/(k₁+k₂)) =", F(T0, 3) + " s", "good"], ["x₀ =", F(s.x0 * 100, 2) + " cm"], ["v₀ =", F(s.v0, 2) + " m/s"], ["X<sub>m</sub> =", F(ic.Xm * 100, 2) + " cm"], ["φ =", phiText(ic.phi), "good"],
+      ghost ? ["with k₁ alone: T =", F(Tg, 3) + " s"] : null, ["x =", F(s.x * 100, 2) + " cm"], ic.Xm > 0.1 ? ["⚠", "amplitude too large: lower v₀", "bad"] : null,
       ["ΣF = −(k₁+k₂)x =", F(R, 2) + " N"]].filter(Boolean));
   }
   st.size(); requestAnimationFrame(frame);
@@ -455,22 +476,25 @@ function vertical(root) {
   const brk = new THREE.Mesh(new THREE.BoxGeometry(0.05, 1, 0.05), new THREE.MeshBasicMaterial({ color: 0x5b45c4 })); scene.add(brk);
   const aW = arrowH(0x2e7d32), aT = arrowH(0x2f80ed), aR = arrowH(0xd1453b); [aW, aT, aR].forEach((a) => scene.add(a));
   const lW = label3d("mg", "#2e7d32", 0.46), lT = label3d("T", "#2f80ed", 0.46), lR = label3d("ΣF", "#d1453b", 0.46); [lW, lT, lR].forEach((s) => scene.add(s));
-  const P = { m: 0.2, k: 40, h: 0, g: 9.8 }; let s = { x: 0, v: 0, t: 0 }, run = false, hist = [], slow = 1, Xamp = 0;
-  ["m", "k", "h"].forEach((n) => L.bindRange(root, n, (v) => { P[n] = v; }));
-  root.querySelectorAll("[data-g]").forEach((b) => b.addEventListener("click", () => { P.g = +b.dataset.g; root.querySelectorAll("[data-g]").forEach((x) => x.classList.toggle("on", x === b)); s = { x: 0, v: 0, t: s.t }; Xamp = 0; }));
+  const P = { m: 0.2, k: 40, h: 0, g: 9.8, v0: 0 }; let s = { x: 0, v: 0, t: 0, x0: 0, v0: 0 }, run = false, hist = [], slow = 1, Xamp = 0;
+  const w0 = () => Math.sqrt(P.k / P.m);
+  const fresh = (x, v) => { s = { x, v, t: 0, x0: x, v0: v }; hist = []; Xamp = phaseOf(x, v, w0()).Xm; };
+  ["m", "k", "h"].forEach((n) => L.bindRange(root, n, (v) => { P[n] = v; if (s.t === 0) fresh(s.x0, s.v0); }));
+  if (root.querySelector('input[name="v0"]')) L.bindRange(root, "v0", (v) => { P.v0 = v; if (!run && s.t === 0) fresh(s.x0, v); });
+  root.querySelectorAll("[data-g]").forEach((b) => b.addEventListener("click", () => { P.g = +b.dataset.g; root.querySelectorAll("[data-g]").forEach((x) => x.classList.toggle("on", x === b)); fresh(0, P.v0); setRun(false); }));
   root.querySelector('[data-g="9.8"]').classList.add("on");
   const dl0 = () => P.m * P.g / P.k;
   const playB = root.querySelector('[data-act="play"]');
   const setRun = (r) => { run = r; playB.textContent = r ? "❚❚ Pause" : "▶ Release"; };
   playB.addEventListener("click", () => setRun(!run));
-  const start = (x0) => { s = { x: x0, v: 0, t: 0 }; hist = []; Xamp = Math.abs(x0); setRun(true); };
+  const start = (x0) => { fresh(x0, 0); setRun(true); };
   root.querySelector('[data-act="hang"]').addEventListener("click", () => start(-dl0()));
   root.querySelector('[data-act="pull"]').addEventListener("click", () => start(0.04));
-  root.querySelector('[data-act="reset"]').addEventListener("click", () => { s = { x: 0, v: 0, t: 0 }; hist = []; Xamp = 0; setRun(false); });
+  root.querySelector('[data-act="reset"]').addEventListener("click", () => { fresh(0, P.v0); setRun(false); });
   root.querySelector('[data-act="slow"]').addEventListener("click", (e) => { slow = slow === 1 ? 0.25 : 1; e.target.textContent = slow === 1 ? "🐢 Slow motion" : "🐇 Real speed"; });
   const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
   const yO = () => TOP - (L0 + dl0()) * S;                     // scene height of the spring's lower end at equilibrium
-  const dragging = dragOn(st, [cyl], () => setRun(false), (ray) => { const p = new THREE.Vector3(); if (ray.ray.intersectPlane(plane, p)) { const x = Math.max(-dl0() - 0.03, Math.min(0.08, (yO() - (p.y + 0.75)) / S)); s = { x, v: 0, t: 0 }; hist = []; Xamp = Math.abs(x); } }, () => { if (Math.abs(s.x) > 0.002) setRun(true); });
+  const dragging = dragOn(st, [cyl], () => setRun(false), (ray) => { const p = new THREE.Vector3(); if (ray.ray.intersectPlane(plane, p)) { fresh(Math.max(-dl0() - 0.03, Math.min(0.08, (yO() - (p.y + 0.75)) / S)), P.v0); } }, () => { if (Math.abs(s.x) > 0.002 || Math.abs(s.v) > 0.01) setRun(true); });
   H.size(); st.onSize.push(() => H.size());
   let last = 0;
   function frame(ts) {
@@ -498,9 +522,9 @@ function vertical(root) {
     });
     renderer.render(scene, camera);
     const KE = 0.5 * P.m * s.v * s.v, EPE = 0.5 * P.k * (D + s.x) ** 2, GPE = -P.m * P.g * s.x;
-    H.draw([["KE", KE, css("--ok")], ["EPE", EPE, css("--accent")], ["GPE", GPE, "#2e7d32"], ["ME", KE + EPE + GPE, css("--chap")]], [[hist, css("--chap")]], s.t, Math.max(0.03, D * 1.15, Xamp * 1.15), "x(t), x positive downwards");
-    const w0 = Math.sqrt(P.k / P.m);
-    chips(out, [["Δℓ₀ = mg/k =", F(D * 100, 2) + " cm"], ["T₀ = 2π√(m/k) =", F(2 * Math.PI / w0, 3) + " s", "good"], ["x =", F(s.x * 100, 2) + " cm"],
+    const W0 = w0(), ic = phaseOf(s.x0, s.v0, W0), ph = P.h === 0 && ic.Xm > 1e-4 ? { Xm: ic.Xm, phi: ic.phi, theta: W0 * s.t + ic.phi } : null;
+    H.draw([["KE", KE, css("--ok")], ["EPE", EPE, css("--accent")], ["GPE", GPE, "#2e7d32"], ["ME", KE + EPE + GPE, css("--chap")]], [[hist, css("--chap")]], s.t, Math.max(0.03, D * 1.15, Xamp * 1.15), "x(t), x positive downwards", ph);
+    chips(out, [["Δℓ₀ = mg/k =", F(D * 100, 2) + " cm"], ["T₀ = 2π√(m/k) =", F(2 * Math.PI / W0, 3) + " s", "good"], ["x₀ =", F(s.x0 * 100, 2) + " cm"], ["v₀ =", F(s.v0, 2) + " m/s"], ["X<sub>m</sub> =", F(ic.Xm * 100, 2) + " cm"], ["φ =", phiText(ic.phi), "good"], ["x =", F(s.x * 100, 2) + " cm"],
       ["T = k(Δℓ₀ + x) =", F(T, 2) + " N"], ["ΣF = mg − T = −kx =", F(R, 2) + " N"], ["g =", P.g + " m/s²"]]);
   }
   st.size(); requestAnimationFrame(frame);
