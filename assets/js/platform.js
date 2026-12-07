@@ -65,6 +65,37 @@
     setTimeout(() => { window.dispatchEvent(new CustomEvent("lsp-open", { detail: id })); }, 80);
   }
 
+
+  /* ---------- simulations: the picture stays in view while the controls change it ----------
+     Each .sim is split into .sim-vis (stage, canvases, live values) and .sim-panel (buttons, sliders, notes).
+     Wide screens: side by side, the picture sticky. Portrait phones and tablets: the picture sticks under the top bar
+     and the controls scroll beneath it (unless the picture is too tall for the screen). */
+  function initSimLayout() {
+    document.querySelectorAll(".sim").forEach((sim) => {
+      if (sim.classList.contains("split")) return;
+      const kids = [...sim.children].filter((c) => !c.classList.contains("sim-h"));
+      const visK = kids.filter((c) => c.matches(".stage, canvas, svg.live, .readout"));
+      const panK = kids.filter((c) => !visK.includes(c));
+      if (!visK.length || !panK.length) return;
+      const vis = document.createElement("div"); vis.className = "sim-vis";
+      const pan = document.createElement("div"); pan.className = "sim-panel";
+      visK.forEach((c) => vis.appendChild(c)); panK.forEach((c) => pan.appendChild(c));
+      sim.appendChild(vis); sim.appendChild(pan); sim.classList.add("split");
+    });
+    const side = window.matchMedia("(min-width: 900px), (min-width: 640px) and (orientation: landscape)");
+    let top = 64;
+    const fit = (sim) => { const v = sim.querySelector(".sim-vis"); if (!v) return; sim.classList.toggle("nostick", !side.matches && v.offsetHeight > (window.innerHeight - top) * 0.74); };
+    const measure = () => {
+      top = 0; [".topbar", ".subnav"].forEach((q) => { const e = document.querySelector(q); if (e && e.offsetParent !== null && getComputedStyle(e).position === "sticky") top += e.offsetHeight; });
+      document.documentElement.style.setProperty("--simtop", top + 6 + "px");
+      document.querySelectorAll(".sim.split").forEach(fit);
+    };
+    if ("ResizeObserver" in window) { const ro = new ResizeObserver((es) => es.forEach((e) => fit(e.target.closest(".sim")))); document.querySelectorAll(".sim.split > .sim-vis").forEach((v) => ro.observe(v)); }
+    window.addEventListener("resize", measure); window.addEventListener("lsp-panel", () => setTimeout(measure, 60)); window.addEventListener("lsp-open", () => setTimeout(measure, 60));
+    if (side.addEventListener) side.addEventListener("change", measure);
+    measure(); setTimeout(measure, 400);
+  }
+
   /* ---------- sub-tabs (panels) with URL hash ---------- */
   function initSubtabs() {
     const tabs = [...document.querySelectorAll(".subtab")];
@@ -80,7 +111,11 @@
     const [h, st] = location.hash.slice(1).split(":");
     show(tabs.some((t) => t.dataset.panel === h) ? h : tabs[0].dataset.panel, false);
     const d = st && document.getElementById(st);
-    if (d && d.tagName === "DETAILS") setTimeout(() => { d.open = true; d.scrollIntoView({ block: "start" }); window.scrollBy(0, -120); }, 120);
+    if (d && d.tagName === "DETAILS") {
+      d.open = true;
+      const go = () => window.scrollTo({ top: d.getBoundingClientRect().top + window.scrollY - 120, behavior: "instant" });
+      [150, 600, 1200].forEach((ms) => setTimeout(go, ms));   // again after the page is revealed and the figures have their size
+    }
     document.querySelectorAll("[data-goto]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); show(a.dataset.goto, true); }));
   }
 
@@ -247,6 +282,6 @@
   };
 
   document.addEventListener("DOMContentLoaded", () => {
-    initLab(); initSubtabs(); initSteps(); initModal(); initReveal(); initChecks(); initFlash(); initQuiz();
+    initSimLayout(); initLab(); initSubtabs(); initSteps(); initModal(); initReveal(); initChecks(); initFlash(); initQuiz();
   });
 })();

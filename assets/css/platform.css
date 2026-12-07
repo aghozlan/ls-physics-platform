@@ -500,3 +500,22 @@ body.labmode .subnav, body.labmode main > .panel { display: none !important; }
 .labview a.btn,.labcard{text-decoration:none}
 
 .iconbtn.pdf-locked{opacity:.55;cursor:not-allowed}.iconbtn .lk{font-size:.8em;margin-right:2px}
+
+/* ---------- simulations: picture in view while the controls change it ---------- */
+:root{--simtop:64px}
+.sim-vis>*+*{margin-top:8px}.sim-vis .readout{margin-top:8px}
+.sim-panel>.controls:first-child{margin-top:0}
+@media (min-width:900px), (min-width:640px) and (orientation:landscape){
+  .sim.split{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,1fr);gap:10px 16px;align-items:start}
+  .sim.split>.sim-h{grid-column:1/-1;margin-bottom:0}
+  .sim.split>.sim-vis{position:sticky;top:var(--simtop);min-width:0}
+  .sim.split>.sim-panel{min-width:0}
+  .sim.split .sim-panel .ctl{min-width:100%}
+}
+@media (max-width:899px) and (orientation:portrait), (max-width:639px){
+  .sim.split>.sim-vis{position:sticky;top:var(--simtop);z-index:6;background:var(--sim-bg);margin:0 -12px;padding:0 12px 8px;box-shadow:0 10px 14px -12px rgba(0,0,0,.45);border-bottom:1px solid var(--line)}
+  .sim.split.nostick>.sim-vis{position:static;box-shadow:none;border-bottom:0}
+  .sim.split .sim-vis .readout{max-height:5.4em;overflow-y:auto;gap:5px;-webkit-overflow-scrolling:touch}
+  .sim.split .sim-vis .readout .chip{font-size:12.5px;padding:2px 8px}
+  .sim.split>.sim-panel{padding-top:8px}
+}

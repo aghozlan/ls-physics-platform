@@ -446,7 +446,7 @@ function twoSprings(root) {
 /* ================================================= 4. the vertical spring */
 function vertical(root) {
   const S = 15;                                                 // scene units per metre
-  const st = stage3d(root, new THREE.Vector3(0.6, 3.6, 0), { r: 12.5, yaw: 0.45, pitch: 0.1 }, { "3d": [12.5, 0.45, 0.1], front: [12, 0, 0.04], close: [8, 0.3, 0.05] }, [0.6, 1.1]);
+  const st = stage3d(root, new THREE.Vector3(0.6, 3.6, 0), { r: 12.5, yaw: 0.45, pitch: 0.1 }, { "3d": [12.5, 0.45, 0.1], front: [12, 0, 0.04], close: [8, 0.3, 0.05] }, [0.6, 0.9]);
   const { scene, renderer, camera } = st;
   const out = root.querySelector(".readout"), H = energyHud(root.querySelector("canvas.hud"));
   const TOP = 7.2, L0 = 0.12;                                   // hook height, natural length (m)
