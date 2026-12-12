@@ -108,6 +108,20 @@ window.LSP_LIBRARY = [
         blurb: "Jumping from a boat to a pier (recoil, energy of the muscles, braking by the water, a tied boat), then the oscillator that loses part of its mass exactly as set in the official exam of 2012, 1st session.",
         href: "library/mx-exam-6/index.html",
         pdf: "library/mx-exam-6/index.html#pdf"
+      },
+      {
+        tag: "Practice exam · 20 pts · 1 h · 3 exercises · official MO exercise · 🔒 opens when your teacher decides",
+        title: "Mixed Practice Exam 7",
+        blurb: "A strike at the bowling alley (elastic collision, Newton's second law, principle of interaction), testing a sports bow with an arrow stuck in a spring target (x(t), momentum, energy), then the oscillator launched backwards exactly as set in the official exam of 2019, 1st session.",
+        href: "library/mx-exam-7/index.html",
+        pdf: "library/mx-exam-7/index.html#pdf"
+      },
+      {
+        tag: "Practice exam · 20 pts · 1 h · 3 exercises · official MO exercise · 🔒 opens when your teacher decides",
+        title: "Mixed Practice Exam 8",
+        blurb: "Bumper cars at the fair (inelastic collision, average forces, the driver), clay dropped on a shaker tray (only the horizontal momentum is conserved, new amplitude and period), then the launching speed and the amplitude exactly as set in the official exam of 2022, 2nd session.",
+        href: "library/mx-exam-8/index.html",
+        pdf: "library/mx-exam-8/index.html#pdf"
       }
     ]
   },
