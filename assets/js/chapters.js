@@ -123,6 +123,13 @@ window.LSP_LIBRARY = [
         blurb: "Bumper cars at the fair (inelastic collision, average forces, the driver), clay dropped on a shaker tray (only the horizontal momentum is conserved, new amplitude and period), then the launching speed and the amplitude exactly as set in the official exam of 2022, 2nd session.",
         href: "library/mx-exam-8/index.html",
         pdf: "library/mx-exam-8/index.html#pdf"
+      },
+      {
+        tag: "Practice exam · 20 pts · 1 h · 3 exercises · official MO exercise · ✅ solutions open",
+        title: "Mixed Practice Exam 9",
+        blurb: "A collision at the robotics contest (the centre of mass G from a table of positions, its velocity before and after, Newton's second law), braking at the end of a zip-line (energy with friction, the velocity of G in a soft collision, a braking spring), then finding the mass and the time equation exactly as set in the official exam of 2022, 1st session.",
+        href: "library/mx-exam-9/index.html",
+        pdf: "library/mx-exam-9/mixed_practice_exam_9.pdf"
       }
     ]
   },
