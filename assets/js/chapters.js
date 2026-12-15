@@ -240,7 +240,7 @@ window.LSP_TIPS = [
   ]},
   { group: "Chapters — the takeaway before a test", items: [
     { id: "tips-energy", icon: "⚡", color: "#2e7d32", title: "Energy", blurb: "KE, GPE, EPE, when ME is conserved, the friction balance, the kinetic-energy theorem and the 4-line exam method." },
-    { id: "tips-momentum", icon: "➜", color: "#1f7a8c", title: "Linear Momentum", blurb: "p = mv, P = M·v_G and the centre of mass, Newton's second law, isolated systems, collisions and explosions in one table." },
+    { id: "tips-momentum", icon: "➜", color: "#1f7a8c", title: "Linear Momentum", blurb: "p = mv, P = M·v(G) and the centre of mass, Newton's second law, isolated systems, collisions and explosions in one table." },
     { id: "tips-oscillations", icon: "∿", color: "#c2611b", title: "Mechanical Oscillations", blurb: "The differential equation, ω₀ and T₀, energy curves, vertical and two-spring variants, damping, resonance, reading graphs." },
     { id: "tips-induction", icon: "🧲", color: "#5b45c4", title: "Electromagnetic Induction", blurb: "Magnet, solenoid, Laplace's force, flux, Faraday and Lenz, the four classic set-ups and the energy balance." }
   ]}
