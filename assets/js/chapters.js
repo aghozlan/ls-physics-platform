@@ -130,6 +130,13 @@ window.LSP_LIBRARY = [
         blurb: "A collision at the robotics contest (the centre of mass G from a table of positions, its velocity before and after, Newton's second law), braking at the end of a zip-line (energy with friction, the velocity of G in a soft collision, a braking spring), then finding the mass and the time equation exactly as set in the official exam of 2022, 1st session.",
         href: "library/mx-exam-9/index.html",
         pdf: "library/mx-exam-9/mixed_practice_exam_9.pdf"
+      },
+      {
+        tag: "Practice exam · 20 pts · 1 h · 3 exercises · official MO exercise · 🔒 opens when your teacher decides",
+        title: "Mixed Practice Exam 10",
+        blurb: "The wrecking ball of a toy crane (a graph of GPE against the angle, an elastic collision with two unknown velocities, the rebound angle), the spring buffer of a summer toboggan run (the graph EPE = f(x), contact as half an oscillation, the average force), then two methods to find the stiffness exactly as set in the official exam of 2017, 1st session.",
+        href: "library/mx-exam-10/index.html",
+        pdf: "library/mx-exam-10/index.html#pdf"
       }
     ]
   },
