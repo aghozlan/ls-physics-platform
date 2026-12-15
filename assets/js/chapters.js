@@ -54,6 +54,7 @@ window.LSP_CHAPTERS = [
       ["⑥", "Practice 2", "practice2", "3 exercises · hidden answers"]
     ]
   },
+  { id: "tips", title: "💡 Tips", status: "live", type: "tips" },
   { id: "labs", title: "🧪 Labs", status: "live", type: "labs" },
   { id: "library", title: "Library", status: "live", type: "library" },
   { id: "official", title: "Official Exams", status: "live", type: "exams" }
@@ -229,4 +230,18 @@ window.LSP_OFFICIAL = [
     note: "every question with its official mark"
   },
   { chapter: "Chapter 1", title: "Energy", status: "soon" }
+];
+
+/* ---------- Tips: one-page takeaways (page + one-page PDF each) ---------- */
+window.LSP_TIPS = [
+  { group: "Toolkit — use it in every chapter", items: [
+    { id: "tips-trig", icon: "◔", color: "#1d3557", title: "Trigonometry & the initial phase φ", blurb: "The trigonometric circle, the special values, and every case of φ for x = Xm sin(ω₀t + φ): the height gives x₀, the side gives v₀." },
+    { id: "tips-units", icon: "⚖", color: "#1d3557", title: "Units, prefixes & conversions", blurb: "Prefixes, cm² → m², km/h → m/s, rpm → rad/s, kWh → J, and the SI unit of every quantity in the four chapters." }
+  ]},
+  { group: "Chapters — the takeaway before a test", items: [
+    { id: "tips-energy", icon: "⚡", color: "#2e7d32", title: "Energy", blurb: "KE, GPE, EPE, when ME is conserved, the friction balance, the kinetic-energy theorem and the 4-line exam method." },
+    { id: "tips-momentum", icon: "➜", color: "#1f7a8c", title: "Linear Momentum", blurb: "p = mv, P = M·v_G and the centre of mass, Newton's second law, isolated systems, collisions and explosions in one table." },
+    { id: "tips-oscillations", icon: "∿", color: "#c2611b", title: "Mechanical Oscillations", blurb: "The differential equation, ω₀ and T₀, energy curves, vertical and two-spring variants, damping, resonance, reading graphs." },
+    { id: "tips-induction", icon: "🧲", color: "#5b45c4", title: "Electromagnetic Induction", blurb: "Magnet, solenoid, Laplace's force, flux, Faraday and Lenz, the four classic set-ups and the energy balance." }
+  ]}
 ];

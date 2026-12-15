@@ -71,6 +71,19 @@
       try { history.replaceState(null, "", "#" + ch.id); } catch (e) {}
       return;
     }
+    if (ch.type === "tips") {
+      panel.innerHTML = `
+        <div class="kicker">Tips</div>
+        <h2 style="font-size:26px;margin-bottom:4px">One paper per chapter: what you must not forget</h2>
+        <p style="color:var(--muted);margin-top:0">Short takeaways to revise before a test, each with a one-page PDF to print and keep in your binder.</p>` +
+        (window.LSP_TIPS || []).map((g) => `
+        <div class="libgroup"><h3>${g.group}</h3><div class="libgrid">${g.items.map((it) => `
+          <div class="libcard tipcard" style="border-top:5px solid ${it.color}"><span class="tag" style="color:${it.color}">${it.icon} One-page takeaway</span><h3>${it.title}</h3><p>${it.blurb}</p>
+            <div class="actions"><a class="btn" href="library/${it.id}/index.html">Open</a><a class="btn ghost" href="library/${it.id}/${it.id}.pdf" target="_blank" rel="noopener">⎙ PDF</a></div></div>`).join("")}
+        </div></div>`).join("");
+      try { history.replaceState(null, "", "#" + ch.id); } catch (e) {}
+      return;
+    }
     if (ch.type === "library") {
       panel.innerHTML = `
         <div class="kicker">Library</div>
