@@ -12,6 +12,16 @@ export const PAGES = [
   }
  },
  {
+  "id": "self-induction",
+  "title": "Self-induction — chapter practice sets",
+  "href": "chapters/self-induction/index.html",
+  "blocks": 37,
+  "check": {
+   "iv": "mOVlxosif3JAV1Ly",
+   "ct": "5HKFOSxvx3f3NXhgEoTRM73FgNrRSA=="
+  }
+ },
+ {
   "id": "linear-momentum",
   "title": "Linear Momentum — chapter practice sets",
   "href": "chapters/linear-momentum/index.html",

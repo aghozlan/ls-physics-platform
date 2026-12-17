@@ -54,6 +54,21 @@ window.LSP_CHAPTERS = [
       ["⑥", "Practice 2", "practice2", "3 exercises · hidden answers"]
     ]
   },
+  {
+    id: "self-induction",
+    title: "Self-induction",
+    status: "live",
+    href: "chapters/self-induction/index.html",
+    blurb: "Why a lamp behind a coil lights late and why a 1.5 V cell can light an 80 V lamp: own flux Φ = L i, inductance of a solenoid, e = −L di/dt, the triangular-current method, magnetic energy ½ L i², growth and decay of the current in an RL circuit, the time constant τ = L/(R + r) — with four 3D labs.",
+    contents: [
+      ["①", "Session 1", "lesson", "4 steps · 3 3D labs (two lamps, build a coil, the neon flash) · 1 live model"],
+      ["②", "Cards 1", "cards1", "8 flip cards"],
+      ["③", "Practice 1", "practice1", "3 exercises · hidden answers"],
+      ["④", "Session 2", "lesson2", "5 steps · 3D RL circuit and oscilloscope · 2 games"],
+      ["⑤", "Cards 2", "cards2", "8 flip cards"],
+      ["⑥", "Practice 2", "practice2", "3 exercises · hidden answers"]
+    ]
+  },
   { id: "tips", title: "💡 Tips", status: "live", type: "tips" },
   { id: "labs", title: "🧪 Labs", status: "live", type: "labs" },
   { id: "library", title: "Library", status: "live", type: "library" },

@@ -137,5 +137,35 @@ window.LSP_LABS = [
           tries: ["Double v: by what factor does the power increase?", "Make R very large: is it easier to push the rod?", "Why is Lenz's law a form of energy conservation?"] }
       ] }
     ]
+  },
+  {
+    chapter: "self-induction", title: "Self-induction", href: "chapters/self-induction/index.html", color: "#c2410c",
+    sessions: [
+      { name: "Session 1 · The coil that refuses to change", panel: "lesson", labs: [
+        { id: "sim3d-lamps", step: "s1", lesson: "The phenomenon of self-induction", title: "Two lamps, one coil", kind: "3D",
+          goal: "Close and open the switch: the lamp behind the coil lights late and goes off late.",
+          tries: ["Close K in slow motion: how long does L₁ take to catch up?", "Remove the iron core: why does the delay seem to disappear?", "Open K: which way does the current flow in L₂ now?"] },
+        { id: "sim3d-solenoid", step: "s2", lesson: "Inductance L", title: "Build your own coil", kind: "3D",
+          goal: "Choose N, the length, the radius and the core and read L = 4π×10⁻⁷ N²S/ℓ and the own flux Φ = L i.",
+          tries: ["Double N: by what factor does L change?", "Double the length: what happens to L?", "Insert the iron core: compare the energy stored for the same current."] },
+        { id: "sim-ui", step: "s3", lesson: "e = −L di/dt", title: "Draw i(t), read u = L di/dt", kind: "Live",
+          goal: "Drag the points of i(t): a triangular current gives a square voltage; u = r i + L di/dt.",
+          tries: ["Make i constant: what is u when r = 0?", "Make the slope twice as steep: what happens to u?", "Add r = 20 Ω: why is u no longer flat?"] },
+        { id: "sim3d-neon", step: "s4", lesson: "The spark at opening", title: "1.5 V lights an 80 V lamp", kind: "3D",
+          goal: "Close, then open the switch: |e| = L I₀/Δt can reach 150 V and the neon flashes; W = ½ L I₀².",
+          tries: ["Find the longest Δt that still gives a flash.", "Halve L: does it still flash?", "Add the diode: why is there no spark now?"] }
+      ] },
+      { name: "Session 2 · The RL circuit", panel: "lesson2", labs: [
+        { id: "sim3d-rl", step: "s5", lesson: "RL circuit", title: "RL circuit and oscilloscope", kind: "3D",
+          goal: "Switch on and off and watch u_R = R i grow and decay on a dual-trace oscilloscope; τ = L/(R + r).",
+          tries: ["Show τ and check that u_R reaches 63 % of its final value.", "Double L: what changes on the screen?", "Increase R: what happens to the plateau and to τ?"] },
+        { id: "sim-tau", step: "s7", lesson: "Reading τ", title: "Find τ on the curve", kind: "Game",
+          goal: "Place your τ on a growth or decay curve, then check with the tangent and the 63 % / 37 % levels.",
+          tries: ["Get 5 in a row right.", "Use the tangent method on a decay curve.", "Why is τ the same for growth and decay of the same circuit?"] },
+        { id: "sim-match", step: "s8", lesson: "Influence of L and R", title: "Match the curve", kind: "Game",
+          goal: "Choose L and R so that your i(t) sits on the target: the plateau gives R, the rise gives L.",
+          tries: ["Match a target in fewer than 6 moves.", "Which slider must you set first, and why?", "Can two different (L, R) pairs give the same curve?"] }
+      ] }
+    ]
   }
 ];
